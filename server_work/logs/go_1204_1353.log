@@ -1,0 +1,5 @@
+log: /home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/work/logs/go_1204_1353.log
+
+######## 1/4 môi trường (12-04 13:53)
+!! Driver hỗ trợ CUDA 12.5, quá cũ cho torch mới (cần >= 12.6)
+!! cài môi trường lỗi, dừng

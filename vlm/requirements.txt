@@ -1,0 +1,9 @@
+# torch + torchvision cài riêng trong setup_env.sh (chọn bản CUDA theo driver)
+transformers==5.3.0
+peft==0.22.0
+multimodal-ropes @ git+https://github.com/JJJYmmm/Multimodal-RoPEs@cd413b9e239e916e03234e9b4b64c3420aeb5419
+pycocoevalcap==1.2
+huggingface_hub
+httpx
+pillow
+numpy

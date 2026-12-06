@@ -1,0 +1,501 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
+<title>Kết quả Image-Diff VLM</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap&subset=vietnamese">
+<style>
+/* Layout: một cột đọc 760px, bảng và biểu đồ được rộng tới 1040px. Xanh = 1D RoPE, cam = MRoPE. */
+:root{
+  --bg:#f6f7f8; --surface:#ffffff; --ink:#13171c; --muted:#59626e; --faint:#6b737e; --line:#dde1e6;
+  --rope1d:#2a78d6; --mrope:#eb6834; --heat:42,120,214; --sig:#13171c; --nsig:#a3aab3;
+  --good:#1f7a4a; --bad:#b3372f; --chip:#eef1f4;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111316; --surface:#191c20; --ink:#eceef0; --muted:#a6aeb8; --faint:#8b939e; --line:#2c3138;
+  --rope1d:#3987e5; --mrope:#d95926; --heat:57,135,229; --sig:#eceef0; --nsig:#5f6670;
+  --good:#4cc283; --bad:#ec7a70; --chip:#22262b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111316; --surface:#191c20; --ink:#eceef0; --muted:#a6aeb8; --faint:#8b939e; --line:#2c3138;
+  --rope1d:#3987e5; --mrope:#d95926; --heat:57,135,229; --sig:#eceef0; --nsig:#5f6670;
+  --good:#4cc283; --bad:#ec7a70; --chip:#22262b; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font:400 15.5px/1.6 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto;padding-block:48px 80px;display:flex;flex-direction:column;gap:56px}
+.prose{max-width:760px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:26px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:18px;min-width:0}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:18px;color:var(--muted);max-width:720px}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.mono,td.n,th.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--chip);padding:2px 6px;border-radius:4px}
+b,strong{font-weight:600}
+
+/* hero */
+header{display:flex;flex-direction:column;gap:18px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tile{background:var(--surface);padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.tile .v{font:500 28px/1 var(--f-mono);font-variant-numeric:tabular-nums}
+.tile .k{font-size:13px;color:var(--muted);line-height:1.4}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* pipeline */
+.pipe{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding-bottom:4px}
+.node{flex:1 0 132px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.node b{font-family:var(--f-display);font-size:15px}
+.node span{font-size:12.5px;color:var(--muted);line-height:1.4}
+.node.fz{border-style:dashed}
+.node.var{border-color:var(--ink)}
+.arrow{flex:0 0 26px;display:flex;align-items:center;justify-content:center;color:var(--faint);font-family:var(--f-mono)}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;font-size:12px;color:var(--muted);letter-spacing:.03em;background:var(--surface)}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right}
+tr.base td{color:var(--muted)}
+td.best{font-weight:600}
+td.void{color:var(--faint);text-decoration:line-through}
+.run{font-family:var(--f-mono);font-weight:500}
+.pe{display:inline-flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.d1{background:var(--rope1d)} .dm{background:var(--mrope)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* charts */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card svg{display:block;width:100%;height:auto;overflow:visible}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+svg text{fill:var(--muted);font:12px var(--f-mono)}
+svg .lab{fill:var(--ink);font:500 12.5px var(--f-mono)}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .zero{stroke:var(--faint);stroke-width:1.5}
+.hit{fill:transparent;cursor:default}
+
+/* findings */
+.find{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:760px){.find{grid-template-columns:1fr}}
+.f{border-top:2px solid var(--ink);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.f .tag{display:inline-block;vertical-align:3px;margin-left:6px;font:500 11.5px/1 var(--f-mono);padding:4px 7px;border-radius:4px;background:var(--chip);white-space:nowrap}
+.f .tag.ok{color:var(--good)} .f .tag.no{color:var(--bad)} .f .tag.mid{color:var(--muted)}
+.f p{font-size:14.5px}
+
+/* examples */
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:820px){.ex{grid-template-columns:1fr}}
+.e{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.e .src{font:500 12px var(--f-mono);color:var(--muted)}
+.e dl{margin:0;display:grid;grid-template-columns:44px 1fr;gap:6px 10px;font-size:14px}
+.e dt{font:500 12px/1.9 var(--f-mono);color:var(--muted)}
+.e dd{margin:0;min-width:0}
+.e dd.ref{font-weight:500}
+.e .note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+ol.plain{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+
+#tip{position:fixed;pointer-events:none;z-index:20;background:var(--ink);color:var(--bg);font:12.5px/1.45 var(--f-mono);padding:7px 10px;border-radius:6px;max-width:280px;opacity:0;transition:opacity .08s}
+@media (prefers-reduced-motion:reduce){#tip{transition:none}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <h1>Model mô tả khác biệt giữa hai ảnh: kết quả 6 run</h1>
+  <p class="lead">SigLIP2 (đóng băng) ghép với Qwen3-1.7B qua LoRA. Đầu vào là hai ảnh, đầu ra là một câu tiếng Anh nói chỗ khác nhau, hoặc nói hai ảnh giống nhau. Trang này so sánh hai kiểu mã hoá vị trí (1D RoPE và MRoPE) và ba cách trộn đặc trưng hai ảnh.</p>
+  <div class="tiles">
+    <div class="tile"><span class="v">201.9</span><span class="k">CIDEr tốt nhất trên toàn tập (R1, 1D RoPE, không fusion)</span></div>
+    <div class="tile"><span class="v">31.2</span><span class="k">CIDEr của Qwen3-VL-2B zero-shot, làm mốc</span></div>
+    <div class="tile"><span class="v">≤ 0.36%</span><span class="k">cặp có thay đổi bị nói nhầm là "giống nhau". Q0: 52.8%</span></div>
+    <div class="tile"><span class="v">~88%</span><span class="k">cặp giống nhau được nhận ra đúng. Phần còn lại model bịa ra thay đổi</span></div>
+  </div>
+</header>
+
+<section>
+  <h2>Hai ảnh đi qua đâu</h2>
+  <div class="pipe" role="img" aria-label="Ảnh 1 và ảnh 2 qua SigLIP2, Fusion, Projector, rồi vào Qwen3-1.7B có LoRA">
+    <div class="node"><b>Ảnh 1, Ảnh 2</b><span>384×384 mỗi ảnh</span></div>
+    <div class="arrow">→</div>
+    <div class="node fz"><b>SigLIP2-so400m</b><span>đóng băng, 576 patch/ảnh</span></div>
+    <div class="arrow">→</div>
+    <div class="node var"><b>Fusion</b><span>f₁′ = f₁ + gate·F(f₁, f₂)<br>gate khởi tạo 0</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>Projector</b><span>gộp 2×2 + MLP, 144 token/ảnh</span></div>
+    <div class="arrow">→</div>
+    <div class="node var"><b>Qwen3-1.7B</b><span>LoRA r=16, PE là 1D hoặc MRoPE</span></div>
+  </div>
+  <p class="small muted">Khung viền đậm là chỗ các run khác nhau. Train 2 bước: alignment chỉ train projector trên 100K mẫu LLaVA (A1 cho 1D, A2 cho MRoPE), rồi SFT 3 epoch trên 21.097 cặp ảnh. Checkpoint chọn theo val loss.</p>
+
+  <div class="tbl"><table>
+    <thead><tr><th>Run</th><th>Mã hoá vị trí</th><th>Fusion F</th><th>Khởi tạo</th></tr></thead>
+    <tbody>
+      <tr><td class="run">R1</td><td><span class="pe"><i class="dot d1"></i>1D RoPE</span></td><td>không</td><td class="mono">A1</td></tr>
+      <tr><td class="run">R2</td><td><span class="pe"><i class="dot dm"></i>MRoPE-interleave, reset</span></td><td>không</td><td class="mono">A2</td></tr>
+      <tr><td class="run">R3</td><td><span class="pe"><i class="dot d1"></i>1D RoPE</span></td><td>cross-attention (15.9M tham số)</td><td class="mono">A1</td></tr>
+      <tr><td class="run">R4</td><td><span class="pe"><i class="dot dm"></i>MRoPE-interleave, reset</span></td><td>cross-attention</td><td class="mono">A2</td></tr>
+      <tr><td class="run">R5</td><td><span class="pe"><i class="dot dm"></i>MRoPE-interleave, reset</span></td><td>phép trừ MLP(LN(f₁−f₂)) (5.3M)</td><td class="mono">A2</td></tr>
+      <tr><td class="run">R6</td><td><span class="pe"><i class="dot dm"></i>MRoPE-interleave, không reset</span></td><td>cross-attention</td><td class="mono">A2</td></tr>
+      <tr class="base"><td class="run">Q0</td><td colspan="3">Qwen3-VL-2B zero-shot, không train</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Sáu run sát nhau, cách xa mốc zero-shot</h2>
+  <p class="prose">Mọi run fine-tune đều nằm trong khoảng 186 đến 202 CIDEr. Khoảng tin cậy 95% của các run chồng lên nhau khá nhiều, nên phần lớn chênh lệch giữa các run cần kiểm định cặp ở mục dưới mới kết luận được.</p>
+
+  <div class="tbl"><table>
+    <thead><tr><th>Run</th><th class="n">BLEU-4</th><th class="n">METEOR</th><th class="n">ROUGE-L</th><th class="n">CIDEr</th><th class="n">CIDEr 95% CI</th><th class="n">CIDEr bỏ no-change</th><th class="n">NC recall %</th><th class="n">Báo nhầm %</th></tr></thead>
+    <tbody id="mainT"></tbody>
+  </table></div>
+
+  <div class="card">
+    <h3>CIDEr với khoảng tin cậy 95%</h3>
+    <div class="legend">
+      <span><i class="dot d1"></i>1D RoPE</span><span><i class="dot dm"></i>MRoPE</span>
+      <span><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/></svg>bỏ 66 cặp no-change</span>
+      <span>Q0 = 31.2, nằm ngoài trục</span>
+    </div>
+    <svg id="ciChart" viewBox="0 0 900 290" aria-label="Biểu đồ CIDEr và khoảng tin cậy của R1 đến R6"></svg>
+    <p class="small muted">Khoảng tin cậy lấy từ paired bootstrap 5.000 lần trên CIDEr từng mẫu (<code>vlm/scripts/bootstrap_cider.py</code>). Trục bắt đầu từ 165 để thấy rõ chênh lệch.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Chênh lệch nào là thật</h2>
+  <p class="prose">Mỗi dòng là một so sánh A − B, tính trên cùng các mẫu được lấy lại. Nếu cả khoảng tin cậy nằm về một phía của 0 thì chênh lệch đó đáng tin. Điểm đậm là chênh lệch có ý nghĩa, điểm xám là chưa đủ chắc.</p>
+  <div class="card">
+    <svg id="forest" viewBox="0 0 900 380" aria-label="Biểu đồ chênh lệch CIDEr giữa các cặp run"></svg>
+  </div>
+</section>
+
+<section>
+  <h2>CIDEr trên từng tập con</h2>
+  <p class="prose">Màu nền đậm hơn nghĩa là run đó cao hơn trong cùng cột, so với 5 run còn lại. Cột no-change bị gạch vì không dùng để so sánh được (xem phần nhận xét). Q0 không tô màu.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Run</th><th class="n">spot-the-diff<br><span class="muted">386</span></th><th class="n">magicbrush<br><span class="muted">392</span></th><th class="n">clevr-change<br><span class="muted">199</span></th><th class="n">birds-to-words<br><span class="muted">128</span></th><th class="n">4 nguồn gộp<br><span class="muted">1.105</span></th><th class="n">no-change<br><span class="muted">66</span></th></tr></thead>
+    <tbody id="srcT"></tbody>
+  </table></div>
+  <p class="small muted">Độ dài câu tham chiếu trung bình: magicbrush 10.6 từ, spot-the-diff 22.9 từ, birds-to-words 41.7 từ. Câu càng dài và càng nhiều ý thì CIDEr càng thấp.</p>
+</section>
+
+<section>
+  <h2>Đọc kết quả</h2>
+  <div class="find">
+    <div class="f"><h3>Fine-tune hơn xa zero-shot <span class="tag ok">rõ ràng</span></h3>
+      <p>Q0 trả lời "The two images are identical" ở 583 trên 1.105 cặp có thay đổi: 247 cặp spot-the-diff, 232 magicbrush, 103 clevr. Những thay đổi nhỏ như một người đi bộ hay một khối đổi chất liệu thì nó không thấy. Ngoài ra Q0 viết câu dài kiểu "The primary alteration between...", lệch hẳn văn phong câu tham chiếu, nên điểm bị kéo xuống thêm.</p></div>
+    <div class="f"><h3>MRoPE không tốt hơn 1D RoPE <span class="tag no">không giúp</span></h3>
+      <p>Có cross-attention, R4 (MRoPE) thua R3 (1D) 12.6 CIDEr, khoảng tin cậy [+2.7, +22.2]. Không fusion, R2 thua R1 8.6 nhưng chưa chắc. Thiệt nhiều nhất ở magicbrush và clevr. Alignment không phải nguyên nhân, vì loss cuối của A1 và A2 gần bằng nhau. Giả thuyết: Qwen3-1.7B chỉ pretrain trên chữ với RoPE 1D, và LoRA r=16 trong 3 epoch chưa đủ để nó quen với cách đánh vị trí mới.</p></div>
+    <div class="f"><h3>Cross-attention fusion gần như không được dùng <span class="tag no">gần như tắt</span></h3>
+      <p>Gate chỉ đi từ 0 tới khoảng −0.003 ở R3, R4, R6. R3 và R1 sinh câu giống hệt nhau ở 497/1.171 mẫu (42%), trong khi R1 và R2 chỉ trùng 289. Có MRoPE thì thêm xattn còn làm kém đi (R2 − R4 = +7.7). Gate nhỏ chưa đủ để kết luận, vì độ lớn của F không bị chặn. Cần đo thêm ‖gate·F‖ / ‖f‖.</p></div>
+    <div class="f"><h3>Phép trừ giúp với ảnh thẳng hàng <span class="tag ok">có ích</span></h3>
+      <p>Gate của phép trừ mở tới −0.033, lớn gấp khoảng 10 lần xattn. R5 hơn R4 14.1 CIDEr, có ý nghĩa. R5 mạnh nhất ở clevr (207.3) và spot-the-diff (164.7), nơi hai ảnh cùng góc máy nên hiệu từng patch chỉ ra đúng chỗ đổi. Ở birds-to-words, hai con chim khác tư thế nên trừ theo toạ độ không có nghĩa, và R5 tụt xuống 50.7.</p></div>
+    <div class="f"><h3>Cột CIDEr no-change không so được <span class="tag mid">lưu ý khi đọc bảng</span></h3>
+      <p>Câu tham chiếu của 66 cặp no-change chỉ là 5 câu mẫu cố định, gán ngẫu nhiên. Model chọn trúng đúng câu nào là may: chỉ 9 đến 13 trên 66 mẫu trùng. Vì vậy R1 được 201.6 còn R5 được 142.0 ở cột này không nói gì. Bỏ cột này ra thì thứ tự là R5 &gt; R1 &gt; R3 &gt; R2 &gt; R6 &gt; R4.</p></div>
+    <div class="f"><h3>Vẫn bịa thay đổi ở khoảng 12% cặp giống nhau <span class="tag mid">còn yếu</span></h3>
+      <p>Model gần như không bao giờ nói nhầm "không khác" (nhiều nhất 4/1.105 ở R2). Nhưng ở 7 đến 10 trên 66 cặp giống nhau, nó bịa ra một thay đổi theo đúng văn phong của nguồn. Cùng một nhóm mẫu bị bỏ sót ở mọi run: 00005, 00010, 00018, 00022, 00033, 00052, 00057, 00060. Mỗi mẫu bằng 1.5 điểm recall, nên chênh recall giữa các run chỉ là 1 đến 3 mẫu.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Hai kiểu lỗi ngược nhau</h2>
+  <div class="two">
+    <div class="card"><h3>Cặp có thay đổi bị nói là "giống nhau"</h3><p class="small muted">% trên 1.105 cặp, thấp hơn là tốt hơn</p><svg id="faChart" viewBox="0 0 440 250"></svg></div>
+    <div class="card"><h3>Cặp giống nhau được nhận ra đúng</h3><p class="small muted">% trên 66 cặp, cao hơn là tốt hơn</p><svg id="recChart" viewBox="0 0 440 250"></svg></div>
+  </div>
+  <p class="prose small muted">Q0 đạt 100% recall chỉ vì nó nghiêng hẳn về câu "không khác". Các run fine-tune thì nghiêng về phía nói "có thay đổi". Với bài toán này đó là hướng an toàn hơn.</p>
+</section>
+
+<section>
+  <h2>Model trả lời thế nào</h2>
+  <div class="ex" id="exGrid"></div>
+</section>
+
+<section>
+  <h2>Val loss thấp nhất ở epoch 2 với mọi run</h2>
+  <div class="two">
+    <div class="card"><h3>Val loss theo epoch</h3>
+      <div class="legend"><span><i class="dot d1"></i>1D RoPE</span><span><i class="dot dm"></i>MRoPE</span></div>
+      <svg id="valChart" viewBox="0 0 440 290"></svg>
+      <p class="small muted">Train loss vẫn giảm xuống khoảng 0.74 ở epoch 3, còn val loss tăng lại. Model bắt đầu overfit nhẹ.</p></div>
+    <div class="card"><h3>Độ mở của gate fusion</h3>
+      <p class="small muted">|gate| cuối epoch 3. Dấu không quan trọng vì lớp phía sau tự đổi dấu được.</p>
+      <svg id="gateChart" viewBox="0 0 440 230"></svg>
+      <p class="small muted">Gate của best.pt (epoch 2) chỉ chênh ở chữ số thứ tư, ví dụ R5 là −0.0322.</p></div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Run</th><th class="n">Val ep1</th><th class="n">Val ep2</th><th class="n">Val ep3</th><th class="n">Train loss cuối</th><th class="n">Gate ep3</th><th class="n">VRAM đỉnh</th></tr></thead>
+    <tbody id="trainT"></tbody>
+  </table></div>
+  <p class="small muted">Alignment: loss cuối A1 = 2.748, A2 = 2.767 sau 3.120 bước. SFT dùng 6.4 đến 7.1 GB VRAM (giới hạn đặt là 16 GB) và mất 1.5 đến 2.3 giờ mỗi run trên RTX 4090.</p>
+</section>
+
+<section>
+  <h2>Kết quả này chắc tới đâu</h2>
+  <div class="cols">
+    <div style="display:flex;flex-direction:column;gap:10px"><h3>Hạn chế</h3>
+      <ul class="plain">
+        <li>Mỗi cấu hình chạy 1 seed. Khoảng tin cậy chỉ tính độ biến động của tập test, chưa tính độ biến động do khởi tạo. Chênh lệch dưới khoảng 10 CIDEr cần thêm seed.</li>
+        <li>Mỗi mẫu chỉ có 1 câu tham chiếu, nên CIDEr phạt nặng câu đúng ý nhưng khác chữ.</li>
+        <li>Checkpoint chọn theo val loss, không theo CIDEr trên val.</li>
+        <li>R7 (MRoPE gốc, không interleave) có trong code nhưng chưa chạy.</li>
+      </ul></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><h3>Nên làm tiếp</h3>
+      <ol class="plain">
+        <li>Chạy thêm 2 seed cho R1, R2, R5 để chốt hai kết luận chính.</li>
+        <li>Chạy R8: 1D RoPE kết hợp phép trừ. Đây là tổ hợp hứa hẹn nhất mà chưa có.</li>
+        <li>Đo ‖gate·F‖ / ‖f‖, thử gate khởi tạo 0.1, gate theo kênh, hoặc lr riêng cho gate.</li>
+        <li>Ghép f₁ − f₂ thành kênh phụ thay vì cộng thẳng, để không hại birds-to-words.</li>
+        <li>Cắt SFT còn 2 epoch, tiết kiệm khoảng 1/3 thời gian.</li>
+        <li>Chấm no-change bằng recall và tỉ lệ báo nhầm, bỏ CIDEr ở tập này.</li>
+      </ol></div>
+  </div>
+</section>
+
+<section class="prose">
+  <h2>Kết luận</h2>
+  <ul class="plain">
+    <li>SigLIP2 + Qwen3-1.7B + LoRA, fine-tune trên khoảng 21K cặp ảnh, đạt CIDEr khoảng 200 so với 31 của Qwen3-VL-2B zero-shot.</li>
+    <li>Với LLM chỉ có chữ và lượng dữ liệu này, 1D RoPE bằng hoặc tốt hơn MRoPE-interleave.</li>
+    <li>Cross-attention fusion gần như không được dùng.</li>
+    <li>Phép trừ là thay đổi duy nhất có ích rõ ràng, chủ yếu ở các cặp ảnh thẳng hàng.</li>
+  </ul>
+</section>
+
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const R = {
+  R1:{pe:"1d",fu:"không",b:29.37,m:26.97,r:54.81,c:201.9,lo:188.0,hi:216.0,ex:200.1,rec:87.9,fa:0.00,src:[164.0,236.1,193.9,56.7],nc:201.6,val:[1.0146,0.9762,0.9935],tr:0.733,g:0,mem:6.37},
+  R2:{pe:"m",fu:"không",b:29.50,m:27.00,r:54.30,c:193.3,lo:180.3,hi:207.6,ex:192.6,rec:87.9,fa:0.36,src:[160.4,220.2,188.0,57.1],nc:173.4,val:[1.0228,0.9761,0.9912],tr:0.744,g:0,mem:6.37},
+  R3:{pe:"1d",fu:"xattn",b:29.62,m:26.94,r:54.67,c:198.2,lo:184.3,hi:212.0,ex:198.7,rec:89.4,fa:0.00,src:[161.0,234.1,199.4,57.6],nc:156.4,val:[1.0243,0.9786,0.9881],tr:0.749,g:-0.0035,mem:7.07},
+  R4:{pe:"m",fu:"xattn",b:29.04,m:26.81,r:53.69,c:185.6,lo:172.6,hi:199.4,ex:184.8,rec:86.4,fa:0.00,src:[158.3,209.5,172.0,54.7],nc:172.7,val:[1.0369,0.9853,0.9911],tr:0.759,g:-0.0027,mem:7.07},
+  R5:{pe:"m",fu:"trừ",b:30.55,m:27.60,r:55.38,c:199.7,lo:186.4,hi:213.5,ex:201.5,rec:84.8,fa:0.09,src:[164.7,234.1,207.3,50.7],nc:142.0,val:[1.0169,0.9723,0.9889],tr:0.738,g:-0.0334,mem:6.61},
+  R6:{pe:"m",fu:"xattn, không reset",b:29.37,m:27.08,r:54.25,c:188.7,lo:176.0,hi:201.9,ex:188.7,rec:87.9,fa:0.18,src:[158.2,216.2,188.5,49.4],nc:158.4,val:[1.0349,0.9825,0.9898],tr:0.769,g:-0.0027,mem:7.07},
+};
+const Q0 = {b:11.13,m:16.56,r:25.13,c:31.2,rec:100.0,fa:52.76,src:[49.1,4.1,2.3,24.7],nc:56.8};
+const runs = Object.keys(R);
+const NS = "http://www.w3.org/2000/svg";
+const col = pe => pe==="1d" ? "var(--rope1d)" : "var(--mrope)";
+const peName = pe => pe==="1d" ? "1D RoPE" : "MRoPE";
+const f1 = v => v.toFixed(1);
+
+function el(tag, attrs={}, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs={}){ const t=el("text",{x,y,...attrs},parent); t.textContent=s; return t; }
+
+/* tooltip */
+const tip = document.getElementById("tip");
+document.addEventListener("pointermove", e => {
+  const t = e.target.closest("[data-tip]");
+  if(!t){ tip.style.opacity=0; return; }
+  tip.innerHTML = t.dataset.tip; tip.style.opacity=1;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX+14, y = e.clientY+14;
+  if(x+w > innerWidth-8) x = e.clientX-w-14;
+  if(y+h > innerHeight-8) y = e.clientY-h-14;
+  tip.style.left=x+"px"; tip.style.top=y+"px";
+});
+
+/* main table */
+(function(){
+  const tb = document.getElementById("mainT");
+  const best = k => Math.max(...runs.map(r=>R[r][k]));
+  const row = (name, d, base) => {
+    const c = k => (!base && d[k]===best(k)) ? ' best' : '';
+    const pe = base ? '' : `<i class="dot ${d.pe==="1d"?"d1":"dm"}"></i>`;
+    return `<tr class="${base?'base':''}"><td><span class="pe run">${pe}${name}</span></td>
+      <td class="n${c('b')}">${d.b.toFixed(2)}</td><td class="n${c('m')}">${d.m.toFixed(2)}</td><td class="n${c('r')}">${d.r.toFixed(2)}</td>
+      <td class="n${c('c')}">${f1(d.c)}</td><td class="n">${base?'':`[${f1(d.lo)}, ${f1(d.hi)}]`}</td>
+      <td class="n${base?'':c('ex')}">${base?'':f1(d.ex)}</td><td class="n">${f1(d.rec)}</td><td class="n">${d.fa.toFixed(2)}</td></tr>`;
+  };
+  tb.innerHTML = runs.map(r=>row(r,R[r])).join("") + row("Q0",Q0,true);
+})();
+
+/* source heat table */
+(function(){
+  const tb = document.getElementById("srcT");
+  const cols = [0,1,2,3].map(i=>runs.map(r=>R[r].src[i])).concat([runs.map(r=>R[r].ex)]);
+  const shade = (v,i) => { const a=Math.min(...cols[i]), b=Math.max(...cols[i]); const t=(v-a)/(b-a); return `background:rgba(var(--heat),${(0.04+t*0.30).toFixed(2)})`; };
+  let h = runs.map(r=>{
+    const d=R[r], vals=[...d.src, d.ex];
+    return `<tr><td><span class="pe run"><i class="dot ${d.pe==="1d"?"d1":"dm"}"></i>${r}</span></td>`+
+      vals.map((v,i)=>`<td class="n${v===Math.max(...cols[i])?' best':''}" style="${shade(v,i)}">${f1(v)}</td>`).join("")+
+      `<td class="n void">${f1(d.nc)}</td></tr>`;
+  }).join("");
+  h += `<tr class="base"><td class="run">Q0</td>${Q0.src.map(v=>`<td class="n">${f1(v)}</td>`).join("")}<td class="n">·</td><td class="n void">${f1(Q0.nc)}</td></tr>`;
+  tb.innerHTML = h;
+})();
+
+/* CI dot plot */
+(function(){
+  const s = document.getElementById("ciChart");
+  const L=150, Rr=880, T=20, rowH=40, lo=165, hi=220;
+  const X = v => L + (v-lo)/(hi-lo)*(Rr-L);
+  const bottom = T + runs.length*rowH;
+  for(let v=lo; v<=hi; v+=5){
+    el("line",{x1:X(v),x2:X(v),y1:T-6,y2:bottom,class:"grid"},s);
+    txt(s,X(v),bottom+18,v,{"text-anchor":"middle"});
+  }
+  runs.forEach((r,i)=>{
+    const d=R[r], y=T+i*rowH+rowH/2;
+    txt(s,0,y+4,r,{class:"lab"});
+    txt(s,34,y+4,`${peName(d.pe)} · ${d.fu.split(",")[0]}`,{});
+    el("line",{x1:X(d.lo),x2:X(d.hi),y1:y,y2:y,stroke:col(d.pe),"stroke-width":2,"stroke-linecap":"round"},s);
+    el("line",{x1:X(d.lo),x2:X(d.lo),y1:y-6,y2:y+6,stroke:col(d.pe),"stroke-width":2},s);
+    el("line",{x1:X(d.hi),x2:X(d.hi),y1:y-6,y2:y+6,stroke:col(d.pe),"stroke-width":2},s);
+    el("circle",{cx:X(d.c),cy:y,r:6,fill:col(d.pe),stroke:"var(--surface)","stroke-width":2},s);
+    el("circle",{cx:X(d.ex),cy:y-13,r:4.5,fill:"var(--surface)",stroke:"var(--ink)","stroke-width":1.5},s);
+    el("rect",{x:L,y:y-rowH/2,width:Rr-L,height:rowH,class:"hit","data-tip":`<b>${r}</b> · ${peName(d.pe)}, fusion ${d.fu}<br>CIDEr ${f1(d.c)} [${f1(d.lo)}, ${f1(d.hi)}]<br>bỏ no-change: ${f1(d.ex)}`},s);
+  });
+})();
+
+/* forest plot */
+(function(){
+  const s = document.getElementById("forest");
+  const C = [
+    ["R1 − R2","1D hơn MRoPE, không fusion",8.6,-2.2,18.8],
+    ["R3 − R4","1D hơn MRoPE, có xattn",12.6,2.7,22.2],
+    ["R2 − R4","bỏ xattn, với MRoPE",7.7,0.7,15.0],
+    ["R1 − R3","bỏ xattn, với 1D",3.7,-3.2,10.5],
+    ["R5 − R4","trừ thay cho xattn",14.1,6.0,22.1],
+    ["R5 − R2","trừ thay cho không fusion",6.4,-1.1,13.9],
+    ["R6 − R4","không reset so với reset",3.1,-4.5,10.7],
+    ["R1 − R5","tốt nhất 1D so với R5",2.2,-8.4,13.1],
+  ];
+  const L=300, Rr=880, T=16, rowH=40, lo=-10, hi=25;
+  const X = v => L + (v-lo)/(hi-lo)*(Rr-L);
+  const bottom = T + C.length*rowH;
+  for(let v=lo; v<=hi; v+=5){
+    el("line",{x1:X(v),x2:X(v),y1:T-6,y2:bottom,class:v===0?"zero":"grid"},s);
+    txt(s,X(v),bottom+18,(v>0?"+":"")+v,{"text-anchor":"middle"});
+  }
+  txt(s,X(0)-6,bottom+36,"← B tốt hơn",{"text-anchor":"end"});
+  txt(s,X(0)+6,bottom+36,"A tốt hơn →",{});
+  C.forEach(([k,lab,m,a,b],i)=>{
+    const y=T+i*rowH+rowH/2, sig = a>0 || b<0, c = sig ? "var(--sig)" : "var(--nsig)";
+    txt(s,0,y+4,k,{class:"lab"});
+    txt(s,78,y+4,lab,{});
+    el("line",{x1:X(a),x2:X(b),y1:y,y2:y,stroke:c,"stroke-width":2,"stroke-linecap":"round"},s);
+    el("circle",{cx:X(m),cy:y,r:6,fill:sig?c:"var(--surface)",stroke:c,"stroke-width":2},s);
+    el("rect",{x:L,y:y-rowH/2,width:Rr-L,height:rowH,class:"hit","data-tip":`<b>${k}</b>: ${m>0?"+":""}${m} CIDEr<br>95% CI [${a>0?"+":""}${a}, +${b}]<br>${sig?"có ý nghĩa":"chưa đủ chắc"}`},s);
+  });
+})();
+
+/* horizontal bar helper */
+function hbars(id, items, max, ticks, fmt){
+  const s=document.getElementById(id);
+  const L=48, Rr=400, T=8, rowH=30;
+  const X=v=>L+v/max*(Rr-L);
+  const bottom=T+items.length*rowH;
+  ticks.forEach(v=>{ el("line",{x1:X(v),x2:X(v),y1:T-4,y2:bottom,class:"grid"},s); txt(s,X(v),bottom+16,v,{"text-anchor":"middle"}); });
+  items.forEach(([name,v,c,tipS],i)=>{
+    const y=T+i*rowH;
+    txt(s,0,y+rowH/2+4,name,{class:"lab"});
+    const w=Math.max(X(v)-L,2);
+    el("rect",{x:L,y:y+6,width:w,height:rowH-12,rx:3,fill:c},s);
+    txt(s,L+w+6,y+rowH/2+4,fmt(v),{class:"lab"});
+    el("rect",{x:0,y,width:440,height:rowH,class:"hit","data-tip":tipS},s);
+  });
+}
+hbars("faChart",
+  [...runs.map(r=>[r,R[r].fa,col(R[r].pe),`<b>${r}</b>: ${R[r].fa.toFixed(2)}% (${Math.round(R[r].fa*11.05)}/1.105 cặp)`]),
+   ["Q0",Q0.fa,"var(--nsig)","<b>Q0</b>: 52.76% (583/1.105 cặp)"]],
+  60,[0,20,40,60],v=>v.toFixed(2)+"%");
+hbars("recChart",
+  [...runs.map(r=>[r,R[r].rec,col(R[r].pe),`<b>${r}</b>: ${f1(R[r].rec)}% (${Math.round(R[r].rec*0.66)}/66 cặp)`]),
+   ["Q0",Q0.rec,"var(--nsig)","<b>Q0</b>: 100% (66/66), vì nghiêng hẳn về câu 'không khác'"]],
+  100,[0,25,50,75,100],v=>f1(v)+"%");
+
+/* gate */
+hbars("gateChart",
+  runs.map(r=>[r,Math.abs(R[r].g),R[r].g?col(R[r].pe):"var(--nsig)",
+    R[r].g ? `<b>${r}</b> (${R[r].fu}): gate = ${R[r].g}` : `<b>${r}</b>: không có fusion`]),
+  0.035,[0,0.01,0.02,0.03],v=>v?v.toFixed(4):"không fusion");
+
+/* val loss */
+(function(){
+  const s=document.getElementById("valChart");
+  const L=52, Rr=330, T=12, B=250, lo=0.96, hi=1.04;
+  const X=e=>L+(e-1)/2*(Rr-L), Y=v=>B-(v-lo)/(hi-lo)*(B-T);
+  for(let v=lo; v<=hi+1e-9; v+=0.02){ el("line",{x1:L,x2:Rr,y1:Y(v),y2:Y(v),class:"grid"},s); txt(s,L-8,Y(v)+4,v.toFixed(2),{"text-anchor":"end"}); }
+  [1,2,3].forEach(e=>txt(s,X(e),B+20,"epoch "+e,{"text-anchor":"middle"}));
+  el("line",{x1:X(2),x2:X(2),y1:T,y2:B,stroke:"var(--faint)","stroke-dasharray":"3 4"},s);
+  // labels at epoch 3 spread so they don't collide
+  const ends = runs.map(r=>({r,y:Y(R[r].val[2])})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<ends.length;i++) if(ends[i].y-ends[i-1].y<14) ends[i].y=ends[i-1].y+14;
+  const shift = Math.max(0, ends[ends.length-1].y - (B-4)); ends.forEach(e=>e.y-=shift);
+  runs.forEach(r=>{
+    const d=R[r];
+    el("polyline",{points:d.val.map((v,i)=>`${X(i+1)},${Y(v)}`).join(" "),fill:"none",stroke:col(d.pe),"stroke-width":2,"stroke-linejoin":"round"},s);
+    d.val.forEach((v,i)=>{
+      el("circle",{cx:X(i+1),cy:Y(v),r:i===1?4.5:3,fill:col(d.pe),stroke:"var(--surface)","stroke-width":1.5},s);
+      el("circle",{cx:X(i+1),cy:Y(v),r:9,class:"hit","data-tip":`<b>${r}</b> epoch ${i+1}: ${v.toFixed(4)}`},s);
+    });
+  });
+  ends.forEach(e=>{ txt(s,Rr+12,e.y+4,`${e.r} ${R[e.r].val[2].toFixed(4)}`,{class:"lab"}); });
+})();
+
+/* train table */
+(function(){
+  const tb=document.getElementById("trainT");
+  tb.innerHTML = runs.map(r=>{ const d=R[r], m=Math.min(...d.val);
+    return `<tr><td><span class="pe run"><i class="dot ${d.pe==="1d"?"d1":"dm"}"></i>${r}</span></td>${d.val.map(v=>`<td class="n${v===m?' best':''}">${v.toFixed(4)}</td>`).join("")}<td class="n">${d.tr.toFixed(3)}</td><td class="n">${d.g?d.g.toFixed(4):"·"}</td><td class="n">${d.mem.toFixed(2)} GB</td></tr>`;}).join("");
+})();
+
+/* examples */
+(function(){
+  const E = [
+    {src:"clevr-change/2906", ref:"The small blue rubber cylinder that is in front of the big metal object is gone.",
+     R1:"The tiny blue rubber cylinder that is on the left side of the large gray rubber thing is gone.",
+     R5:"The small blue matte cylinder that is in front of the large gray rubber cylinder is no longer there.",
+     Q0:"The two images are identical. There are no disparities between them.",
+     note:"Q0 không thấy vật bị mất. R1 và R5 đều đúng loại thay đổi, R5 chọn đúng vật làm mốc ở phía trước."},
+    {src:"magicbrush/train/466949_t1", ref:"In the second image, the bus is green.",
+     R1:"In the second image, the yellow school bus has been changed to a green school bus.",
+     R5:"In the second image, the bus is green.",
+     Q0:"The primary modification between the two images is the color of the bus. In the first image, the bus is yellow, while in the second image, it is green with a yellow stripe.",
+     note:"Cả ba đều đúng ý. Q0 đúng nhưng viết dài và khác văn phong, nên CIDEr thấp."},
+    {src:"spot-the-diff/MIMICIT-SD_INS_07347", ref:"The two gray cars in the second image have left the picture.",
+     R1:"The two gray cars are gone in the second image.",
+     R5:"The two gray cars are gone in the second image.",
+     Q0:"The two gray cars in the second image are not present in the first image.",
+     note:"R1 và R5 đúng. Q0 nói ngược chiều: xe có ở ảnh 2 chứ không phải ảnh 1."},
+    {src:"magicbrush/dev/45999_t2", ref:"In the second image, the yellow lights have been changed to white lights.",
+     R1:"In the second image, the lights are yellow.",
+     R5:"In the second image, the lights are yellow.",
+     Q0:"There is no difference between the two images.",
+     note:"Cả hai run tìm đúng chỗ đổi nhưng nhầm chiều, lấy màu của ảnh 1."},
+    {src:"birds-to-words/train/birds-to-words-9176", ref:"The first bird is smaller than the second bird. They are also different colors. The first bird is white with a black head, and the second bird has various shades of grey feathers with some yellow stripes on the face and neck.",
+     R1:"The second bird is much larger than the first bird. The second bird has more colors than the first bird.",
+     R5:"The second bird is much larger than the first bird. The first bird is white and yellow. The second bird is black, white, and grey.",
+     Q0:"The first bird is smaller and has a white body with a black cap and yellow beak, while the second bird is larger and has a dark, mottled body with a yellow beak.",
+     note:"Câu tham chiếu dài và nhiều chi tiết. Các model đúng ý chính về kích thước nhưng chưa nói đủ."},
+    {src:"no-change/test/00052", ref:"There are no differences between the two images apart from slight changes in camera framing and brightness.",
+     R1:"In the second image, the man is angry.",
+     R5:"The second image shows the blue creature laughing.",
+     Q0:"The two images are identical. There is no difference between them.",
+     note:"Cặp này chỉ lệch khung và độ sáng. Cả R1 và R5 bịa ra thay đổi theo văn phong magicbrush."},
+  ];
+  const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  document.getElementById("exGrid").innerHTML = E.map(e=>`<article class="e"><span class="src">${esc(e.src)}</span>
+    <dl><dt>REF</dt><dd class="ref">${esc(e.ref)}</dd><dt>R1</dt><dd>${esc(e.R1)}</dd><dt>R5</dt><dd>${esc(e.R5)}</dd><dt>Q0</dt><dd class="muted">${esc(e.Q0)}</dd></dl>
+    <p class="note">${esc(e.note)}</p></article>`).join("");
+})();
+</script>
+</body></html>

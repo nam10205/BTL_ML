@@ -1,0 +1,224 @@
+12-04 17:03:23 INFO run R1 stage=sft cfg={'pe': '1d', 'fusion': 'none', 'init': 'A1'} args={'run': 'R1', 'epochs': 3, 'bs': 8, 'accum': 2, 'lr': 0.0001, 'lr_lora': 0.0001, 'lr_fusion': 0.0002, 'lora_r': 16, 'warmup': 0.03, 'max_vram_gb': 16.0, 'workers': 6, 'log_every': 20, 'save_every': 300, 'limit': None, 'max_steps': None, 'resume': True, 'name': None, 'seed': 42, 'vision': '/home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/models/siglip2-so400m-vision', 'llm': 'Qwen/Qwen3-1.7B'}
+12-04 17:03:24 INFO VRAM cap: 16.0 GB (68% of 23.6 GB)
+12-04 17:03:46 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+12-04 17:03:46 WARNING Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+12-04 17:03:46 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Fconfig.json=&etag=%22044a86ecf7cb32238f3fae4184e55d354787edec%22 "HTTP/1.1 200 OK"
+12-04 17:03:46 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+12-04 17:03:46 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/tokenizer_config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Ftokenizer_config.json=&etag=%22417d038a63fa3de29cfde265caedae14d1a58d92%22 "HTTP/1.1 200 OK"
+12-04 17:03:47 INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-1.7B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+12-04 17:03:47 INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-1.7B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+12-04 17:03:48 INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-1.7B "HTTP/1.1 200 OK"
+12-04 17:03:50 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+12-04 17:03:50 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Fconfig.json=&etag=%22044a86ecf7cb32238f3fae4184e55d354787edec%22 "HTTP/1.1 200 OK"
+12-04 17:03:50 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+12-04 17:03:50 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Fconfig.json=&etag=%22044a86ecf7cb32238f3fae4184e55d354787edec%22 "HTTP/1.1 200 OK"
+12-04 17:03:56 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+12-04 17:03:56 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/generation_config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Fgeneration_config.json=&etag=%2220a8a9156fc8c3f25295ca067f61fdf120d517c5%22 "HTTP/1.1 200 OK"
+12-04 17:03:59 INFO Nạp 7 tensor từ /home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/work/runs/A1/final.pt (392 tham số trainable chưa có trong ckpt, giữ khởi tạo)
+12-04 17:04:39 INFO train 21097 mẫu, 2638 micro-batch/epoch, 3957 bước optimizer tổng (warmup 118)
+12-04 17:04:39 INFO param group projector     7 tensor   13641984 tham số  lr=1.0e-04 wd=0.00
+12-04 17:04:39 INFO param group lora        392 tensor   17432576 tham số  lr=1.0e-04 wd=0.00
+12-04 17:04:54 INFO step 1/3957 ep 0 loss 3.4320 lr 1.69e-06 gn 3.89 mem 5.9GB  | 0.2 phút, còn ~959 phút
+12-04 17:05:22 INFO step 20/3957 ep 0 loss 3.3344 lr 1.78e-05 gn 3.54 mem 6.3GB  | 0.7 phút, còn ~141 phút
+12-04 17:05:53 INFO step 40/3957 ep 0 loss 2.5449 lr 3.47e-05 gn 0.98 mem 6.3GB  | 1.2 phút, còn ~120 phút
+12-04 17:06:23 INFO step 60/3957 ep 0 loss 1.8398 lr 5.17e-05 gn 1.00 mem 6.4GB  | 1.7 phút, còn ~112 phút
+12-04 17:06:53 INFO step 80/3957 ep 0 loss 1.6437 lr 6.86e-05 gn 1.48 mem 6.4GB  | 2.2 phút, còn ~108 phút
+12-04 17:07:23 INFO step 100/3957 ep 0 loss 1.5247 lr 8.56e-05 gn 1.83 mem 6.4GB  | 2.7 phút, còn ~105 phút
+12-04 17:07:53 INFO step 120/3957 ep 0 loss 1.3864 lr 1.00e-04 gn 1.50 mem 6.4GB  | 3.2 phút, còn ~103 phút
+12-04 17:08:28 INFO step 140/3957 ep 0 loss 1.3248 lr 1.00e-04 gn 1.68 mem 6.4GB  | 3.8 phút, còn ~104 phút
+12-04 17:09:04 INFO step 160/3957 ep 0 loss 1.2585 lr 1.00e-04 gn 1.33 mem 6.4GB  | 4.4 phút, còn ~104 phút
+12-04 17:09:28 INFO step 180/3957 ep 0 loss 1.2328 lr 9.99e-05 gn 1.40 mem 6.4GB  | 4.8 phút, còn ~101 phút
+12-04 17:09:49 INFO step 200/3957 ep 0 loss 1.2199 lr 9.99e-05 gn 1.72 mem 6.4GB  | 5.2 phút, còn ~97 phút
+12-04 17:10:10 INFO step 220/3957 ep 0 loss 1.1745 lr 9.98e-05 gn 1.58 mem 6.4GB  | 5.5 phút, còn ~93 phút
+12-04 17:10:31 INFO step 240/3957 ep 0 loss 1.2043 lr 9.98e-05 gn 1.66 mem 6.4GB  | 5.9 phút, còn ~91 phút
+12-04 17:10:51 INFO step 260/3957 ep 0 loss 1.1664 lr 9.97e-05 gn 1.68 mem 6.4GB  | 6.2 phút, còn ~88 phút
+12-04 17:11:12 INFO step 280/3957 ep 0 loss 1.1179 lr 9.96e-05 gn 1.44 mem 6.4GB  | 6.6 phút, còn ~86 phút
+12-04 17:11:34 INFO step 300/3957 ep 0 loss 1.1533 lr 9.94e-05 gn 1.26 mem 6.4GB  | 6.9 phút, còn ~84 phút
+12-04 17:11:55 INFO step 320/3957 ep 0 loss 1.1225 lr 9.93e-05 gn 1.44 mem 6.4GB  | 7.3 phút, còn ~82 phút
+12-04 17:12:16 INFO step 340/3957 ep 0 loss 1.1505 lr 9.92e-05 gn 1.77 mem 6.4GB  | 7.6 phút, còn ~81 phút
+12-04 17:12:37 INFO step 360/3957 ep 0 loss 1.1857 lr 9.90e-05 gn 1.30 mem 6.4GB  | 8.0 phút, còn ~80 phút
+12-04 17:12:58 INFO step 380/3957 ep 0 loss 1.0492 lr 9.89e-05 gn 1.45 mem 6.4GB  | 8.3 phút, còn ~78 phút
+12-04 17:13:19 INFO step 400/3957 ep 0 loss 1.0787 lr 9.87e-05 gn 1.38 mem 6.4GB  | 8.7 phút, còn ~77 phút
+12-04 17:13:40 INFO step 420/3957 ep 0 loss 1.1085 lr 9.85e-05 gn 1.43 mem 6.4GB  | 9.0 phút, còn ~76 phút
+12-04 17:14:00 INFO step 440/3957 ep 0 loss 1.0805 lr 9.83e-05 gn 1.28 mem 6.4GB  | 9.4 phút, còn ~75 phút
+12-04 17:14:21 INFO step 460/3957 ep 0 loss 1.0699 lr 9.81e-05 gn 1.36 mem 6.4GB  | 9.7 phút, còn ~74 phút
+12-04 17:14:42 INFO step 480/3957 ep 0 loss 1.0652 lr 9.78e-05 gn 1.31 mem 6.4GB  | 10.0 phút, còn ~73 phút
+12-04 17:15:04 INFO step 500/3957 ep 0 loss 1.1361 lr 9.76e-05 gn 1.30 mem 6.4GB  | 10.4 phút, còn ~72 phút
+12-04 17:15:25 INFO step 520/3957 ep 0 loss 1.0470 lr 9.73e-05 gn 1.53 mem 6.4GB  | 10.8 phút, còn ~71 phút
+12-04 17:15:45 INFO step 540/3957 ep 0 loss 1.0662 lr 9.70e-05 gn 1.50 mem 6.4GB  | 11.1 phút, còn ~70 phút
+12-04 17:16:06 INFO step 560/3957 ep 0 loss 1.0668 lr 9.68e-05 gn 1.36 mem 6.4GB  | 11.4 phút, còn ~69 phút
+12-04 17:16:27 INFO step 580/3957 ep 0 loss 1.0480 lr 9.65e-05 gn 1.44 mem 6.4GB  | 11.8 phút, còn ~69 phút
+12-04 17:16:48 INFO step 600/3957 ep 0 loss 1.0702 lr 9.62e-05 gn 1.13 mem 6.4GB  | 12.1 phút, còn ~68 phút
+12-04 17:17:15 INFO step 620/3957 ep 0 loss 1.0581 lr 9.58e-05 gn 1.24 mem 6.4GB  | 12.6 phút, còn ~68 phút
+12-04 17:17:36 INFO step 640/3957 ep 0 loss 1.0905 lr 9.55e-05 gn 1.33 mem 6.4GB  | 12.9 phút, còn ~67 phút
+12-04 17:17:57 INFO step 660/3957 ep 0 loss 1.0470 lr 9.52e-05 gn 1.59 mem 6.4GB  | 13.3 phút, còn ~66 phút
+12-04 17:18:18 INFO step 680/3957 ep 0 loss 1.0825 lr 9.48e-05 gn 1.39 mem 6.4GB  | 13.6 phút, còn ~66 phút
+12-04 17:18:39 INFO step 700/3957 ep 0 loss 1.0589 lr 9.44e-05 gn 1.00 mem 6.4GB  | 14.0 phút, còn ~65 phút
+12-04 17:19:00 INFO step 720/3957 ep 0 loss 1.0332 lr 9.41e-05 gn 1.57 mem 6.4GB  | 14.3 phút, còn ~64 phút
+12-04 17:19:21 INFO step 740/3957 ep 0 loss 0.9737 lr 9.37e-05 gn 1.22 mem 6.4GB  | 14.7 phút, còn ~64 phút
+12-04 17:19:42 INFO step 760/3957 ep 0 loss 0.9991 lr 9.33e-05 gn 1.47 mem 6.4GB  | 15.0 phút, còn ~63 phút
+12-04 17:20:03 INFO step 780/3957 ep 0 loss 0.9609 lr 9.28e-05 gn 1.17 mem 6.4GB  | 15.4 phút, còn ~63 phút
+12-04 17:20:24 INFO step 800/3957 ep 0 loss 0.9918 lr 9.24e-05 gn 1.46 mem 6.4GB  | 15.7 phút, còn ~62 phút
+12-04 17:20:45 INFO step 820/3957 ep 0 loss 1.0430 lr 9.20e-05 gn 1.64 mem 6.4GB  | 16.1 phút, còn ~62 phút
+12-04 17:21:06 INFO step 840/3957 ep 0 loss 1.0708 lr 9.15e-05 gn 1.09 mem 6.4GB  | 16.4 phút, còn ~61 phút
+12-04 17:21:27 INFO step 860/3957 ep 0 loss 1.0067 lr 9.11e-05 gn 1.50 mem 6.4GB  | 16.8 phút, còn ~60 phút
+12-04 17:21:48 INFO step 880/3957 ep 0 loss 1.0635 lr 9.06e-05 gn 1.12 mem 6.4GB  | 17.1 phút, còn ~60 phút
+12-04 17:22:09 INFO step 900/3957 ep 0 loss 0.9772 lr 9.01e-05 gn 1.57 mem 6.4GB  | 17.5 phút, còn ~59 phút
+12-04 17:22:34 INFO step 920/3957 ep 0 loss 0.9773 lr 8.96e-05 gn 1.32 mem 6.4GB  | 17.9 phút, còn ~59 phút
+12-04 17:22:55 INFO step 940/3957 ep 0 loss 1.0330 lr 8.91e-05 gn 1.36 mem 6.4GB  | 18.3 phút, còn ~59 phút
+12-04 17:23:16 INFO step 960/3957 ep 0 loss 1.0272 lr 8.86e-05 gn 1.04 mem 6.4GB  | 18.6 phút, còn ~58 phút
+12-04 17:23:37 INFO step 980/3957 ep 0 loss 1.0377 lr 8.81e-05 gn 1.07 mem 6.4GB  | 19.0 phút, còn ~58 phút
+12-04 17:23:58 INFO step 1000/3957 ep 0 loss 1.0317 lr 8.75e-05 gn 1.15 mem 6.4GB  | 19.3 phút, còn ~57 phút
+12-04 17:24:19 INFO step 1020/3957 ep 0 loss 1.0548 lr 8.70e-05 gn 1.40 mem 6.4GB  | 19.7 phút, còn ~57 phút
+12-04 17:24:40 INFO step 1040/3957 ep 0 loss 1.0383 lr 8.64e-05 gn 1.46 mem 6.4GB  | 20.0 phút, còn ~56 phút
+12-04 17:25:01 INFO step 1060/3957 ep 0 loss 0.9771 lr 8.59e-05 gn 1.11 mem 6.4GB  | 20.4 phút, còn ~56 phút
+12-04 17:25:22 INFO step 1080/3957 ep 0 loss 1.0219 lr 8.53e-05 gn 1.40 mem 6.4GB  | 20.7 phút, còn ~55 phút
+12-04 17:25:43 INFO step 1100/3957 ep 0 loss 0.9963 lr 8.47e-05 gn 1.45 mem 6.4GB  | 21.1 phút, còn ~55 phút
+12-04 17:26:04 INFO step 1120/3957 ep 0 loss 0.9921 lr 8.41e-05 gn 1.26 mem 6.4GB  | 21.4 phút, còn ~54 phút
+12-04 17:26:25 INFO step 1140/3957 ep 0 loss 1.0195 lr 8.35e-05 gn 1.21 mem 6.4GB  | 21.8 phút, còn ~54 phút
+12-04 17:26:46 INFO step 1160/3957 ep 0 loss 0.9617 lr 8.29e-05 gn 1.39 mem 6.4GB  | 22.1 phút, còn ~53 phút
+12-04 17:27:07 INFO step 1180/3957 ep 0 loss 1.0039 lr 8.23e-05 gn 1.15 mem 6.4GB  | 22.5 phút, còn ~53 phút
+12-04 17:27:27 INFO step 1200/3957 ep 0 loss 0.9834 lr 8.16e-05 gn 1.22 mem 6.4GB  | 22.8 phút, còn ~52 phút
+12-04 17:27:54 INFO step 1220/3957 ep 0 loss 0.9963 lr 8.10e-05 gn 1.16 mem 6.4GB  | 23.2 phút, còn ~52 phút
+12-04 17:28:15 INFO step 1240/3957 ep 0 loss 0.9595 lr 8.04e-05 gn 1.15 mem 6.4GB  | 23.6 phút, còn ~52 phút
+12-04 17:28:35 INFO step 1260/3957 ep 0 loss 1.0229 lr 7.97e-05 gn 1.54 mem 6.4GB  | 23.9 phút, còn ~51 phút
+12-04 17:28:56 INFO step 1280/3957 ep 0 loss 0.9640 lr 7.90e-05 gn 1.73 mem 6.4GB  | 24.3 phút, còn ~51 phút
+12-04 17:29:17 INFO step 1300/3957 ep 0 loss 0.9469 lr 7.84e-05 gn 1.59 mem 6.4GB  | 24.6 phút, còn ~50 phút
+12-04 17:30:11 INFO epoch 1 val_loss 1.0146 {}
+12-04 17:30:11 INFO best.pt <- epoch 1
+12-04 17:30:17 INFO step 1320/3957 ep 1 loss 0.9766 lr 7.77e-05 gn 1.15 mem 6.4GB  | 25.6 phút, còn ~51 phút
+12-04 17:30:38 INFO step 1340/3957 ep 1 loss 0.9114 lr 7.70e-05 gn 1.16 mem 6.4GB  | 26.0 phút, còn ~51 phút
+12-04 17:31:00 INFO step 1360/3957 ep 1 loss 0.9333 lr 7.63e-05 gn 1.46 mem 6.4GB  | 26.3 phút, còn ~50 phút
+12-04 17:31:21 INFO step 1380/3957 ep 1 loss 0.9189 lr 7.56e-05 gn 1.16 mem 6.4GB  | 26.7 phút, còn ~50 phút
+12-04 17:31:41 INFO step 1400/3957 ep 1 loss 0.9115 lr 7.49e-05 gn 1.19 mem 6.4GB  | 27.0 phút, còn ~49 phút
+12-04 17:32:03 INFO step 1420/3957 ep 1 loss 0.9023 lr 7.42e-05 gn 1.21 mem 6.4GB  | 27.4 phút, còn ~49 phút
+12-04 17:32:24 INFO step 1440/3957 ep 1 loss 0.9775 lr 7.35e-05 gn 1.38 mem 6.4GB  | 27.7 phút, còn ~48 phút
+12-04 17:32:45 INFO step 1460/3957 ep 1 loss 0.8922 lr 7.28e-05 gn 1.25 mem 6.4GB  | 28.1 phút, còn ~48 phút
+12-04 17:33:06 INFO step 1480/3957 ep 1 loss 0.8629 lr 7.20e-05 gn 1.50 mem 6.4GB  | 28.4 phút, còn ~48 phút
+12-04 17:33:27 INFO step 1500/3957 ep 1 loss 0.9054 lr 7.13e-05 gn 1.29 mem 6.4GB  | 28.8 phút, còn ~47 phút
+12-04 17:33:53 INFO step 1520/3957 ep 1 loss 0.9209 lr 7.05e-05 gn 1.51 mem 6.4GB  | 29.2 phút, còn ~47 phút
+12-04 17:34:14 INFO step 1540/3957 ep 1 loss 0.9151 lr 6.98e-05 gn 1.19 mem 6.4GB  | 29.6 phút, còn ~46 phút
+12-04 17:34:35 INFO step 1560/3957 ep 1 loss 0.8874 lr 6.90e-05 gn 1.30 mem 6.4GB  | 29.9 phút, còn ~46 phút
+12-04 17:34:56 INFO step 1580/3957 ep 1 loss 0.8905 lr 6.83e-05 gn 1.53 mem 6.4GB  | 30.3 phút, còn ~46 phút
+12-04 17:35:17 INFO step 1600/3957 ep 1 loss 0.8556 lr 6.75e-05 gn 1.31 mem 6.4GB  | 30.6 phút, còn ~45 phút
+12-04 17:35:38 INFO step 1620/3957 ep 1 loss 0.9412 lr 6.68e-05 gn 1.50 mem 6.4GB  | 31.0 phút, còn ~45 phút
+12-04 17:35:59 INFO step 1640/3957 ep 1 loss 0.8874 lr 6.60e-05 gn 1.28 mem 6.4GB  | 31.3 phút, còn ~44 phút
+12-04 17:36:20 INFO step 1660/3957 ep 1 loss 0.8641 lr 6.52e-05 gn 1.19 mem 6.4GB  | 31.7 phút, còn ~44 phút
+12-04 17:36:41 INFO step 1680/3957 ep 1 loss 0.8876 lr 6.44e-05 gn 1.16 mem 6.4GB  | 32.0 phút, còn ~43 phút
+12-04 17:37:02 INFO step 1700/3957 ep 1 loss 0.8451 lr 6.36e-05 gn 1.46 mem 6.4GB  | 32.4 phút, còn ~43 phút
+12-04 17:37:23 INFO step 1720/3957 ep 1 loss 0.9209 lr 6.28e-05 gn 1.33 mem 6.4GB  | 32.7 phút, còn ~43 phút
+12-04 17:37:44 INFO step 1740/3957 ep 1 loss 0.8690 lr 6.21e-05 gn 1.16 mem 6.4GB  | 33.1 phút, còn ~42 phút
+12-04 17:38:05 INFO step 1760/3957 ep 1 loss 0.9341 lr 6.13e-05 gn 1.48 mem 6.4GB  | 33.4 phút, còn ~42 phút
+12-04 17:38:26 INFO step 1780/3957 ep 1 loss 0.8761 lr 6.05e-05 gn 1.51 mem 6.4GB  | 33.8 phút, còn ~41 phút
+12-04 17:38:47 INFO step 1800/3957 ep 1 loss 0.9147 lr 5.97e-05 gn 1.39 mem 6.4GB  | 34.1 phút, còn ~41 phút
+12-04 17:39:12 INFO step 1820/3957 ep 1 loss 0.8966 lr 5.89e-05 gn 1.32 mem 6.4GB  | 34.5 phút, còn ~41 phút
+12-04 17:39:33 INFO step 1840/3957 ep 1 loss 0.8831 lr 5.80e-05 gn 1.14 mem 6.4GB  | 34.9 phút, còn ~40 phút
+12-04 17:39:54 INFO step 1860/3957 ep 1 loss 0.8702 lr 5.72e-05 gn 1.30 mem 6.4GB  | 35.2 phút, còn ~40 phút
+12-04 17:40:14 INFO step 1880/3957 ep 1 loss 0.8384 lr 5.64e-05 gn 1.44 mem 6.4GB  | 35.6 phút, còn ~39 phút
+12-04 17:40:35 INFO step 1900/3957 ep 1 loss 0.8830 lr 5.56e-05 gn 1.35 mem 6.4GB  | 35.9 phút, còn ~39 phút
+12-04 17:40:56 INFO step 1920/3957 ep 1 loss 0.8829 lr 5.48e-05 gn 1.36 mem 6.4GB  | 36.3 phút, còn ~38 phút
+12-04 17:41:17 INFO step 1940/3957 ep 1 loss 0.8523 lr 5.40e-05 gn 1.26 mem 6.4GB  | 36.6 phút, còn ~38 phút
+12-04 17:41:38 INFO step 1960/3957 ep 1 loss 0.9252 lr 5.32e-05 gn 1.60 mem 6.4GB  | 37.0 phút, còn ~38 phút
+12-04 17:41:59 INFO step 1980/3957 ep 1 loss 0.8747 lr 5.24e-05 gn 1.32 mem 6.4GB  | 37.3 phút, còn ~37 phút
+12-04 17:42:20 INFO step 2000/3957 ep 1 loss 0.8986 lr 5.15e-05 gn 1.46 mem 6.4GB  | 37.7 phút, còn ~37 phút
+12-04 17:42:40 INFO step 2020/3957 ep 1 loss 0.8262 lr 5.07e-05 gn 1.69 mem 6.4GB  | 38.0 phút, còn ~36 phút
+12-04 17:43:01 INFO step 2040/3957 ep 1 loss 0.8580 lr 4.99e-05 gn 1.31 mem 6.4GB  | 38.4 phút, còn ~36 phút
+12-04 17:43:22 INFO step 2060/3957 ep 1 loss 0.9001 lr 4.91e-05 gn 1.37 mem 6.4GB  | 38.7 phút, còn ~36 phút
+12-04 17:43:43 INFO step 2080/3957 ep 1 loss 0.8438 lr 4.83e-05 gn 1.52 mem 6.4GB  | 39.1 phút, còn ~35 phút
+12-04 17:44:04 INFO step 2100/3957 ep 1 loss 0.8797 lr 4.74e-05 gn 1.36 mem 6.4GB  | 39.4 phút, còn ~35 phút
+12-04 17:44:30 INFO step 2120/3957 ep 1 loss 0.8649 lr 4.66e-05 gn 1.61 mem 6.4GB  | 39.8 phút, còn ~35 phút
+12-04 17:44:51 INFO step 2140/3957 ep 1 loss 0.8816 lr 4.58e-05 gn 1.30 mem 6.4GB  | 40.2 phút, còn ~34 phút
+12-04 17:45:12 INFO step 2160/3957 ep 1 loss 0.8069 lr 4.50e-05 gn 1.51 mem 6.4GB  | 40.5 phút, còn ~34 phút
+12-04 17:45:32 INFO step 2180/3957 ep 1 loss 0.8810 lr 4.42e-05 gn 1.12 mem 6.4GB  | 40.9 phút, còn ~33 phút
+12-04 17:45:53 INFO step 2200/3957 ep 1 loss 0.8872 lr 4.34e-05 gn 1.40 mem 6.4GB  | 41.2 phút, còn ~33 phút
+12-04 17:46:14 INFO step 2220/3957 ep 1 loss 0.8882 lr 4.26e-05 gn 1.46 mem 6.4GB  | 41.6 phút, còn ~33 phút
+12-04 17:46:35 INFO step 2240/3957 ep 1 loss 0.8347 lr 4.18e-05 gn 1.41 mem 6.4GB  | 41.9 phút, còn ~32 phút
+12-04 17:46:56 INFO step 2260/3957 ep 1 loss 0.8582 lr 4.09e-05 gn 1.22 mem 6.4GB  | 42.3 phút, còn ~32 phút
+12-04 17:47:17 INFO step 2280/3957 ep 1 loss 0.8615 lr 4.01e-05 gn 1.42 mem 6.4GB  | 42.6 phút, còn ~31 phút
+12-04 17:47:38 INFO step 2300/3957 ep 1 loss 0.8657 lr 3.93e-05 gn 1.49 mem 6.4GB  | 43.0 phút, còn ~31 phút
+12-04 17:47:59 INFO step 2320/3957 ep 1 loss 0.8656 lr 3.85e-05 gn 1.34 mem 6.4GB  | 43.3 phút, còn ~31 phút
+12-04 17:48:19 INFO step 2340/3957 ep 1 loss 0.8415 lr 3.77e-05 gn 1.14 mem 6.4GB  | 43.7 phút, còn ~30 phút
+12-04 17:48:40 INFO step 2360/3957 ep 1 loss 0.8923 lr 3.70e-05 gn 1.52 mem 6.4GB  | 44.0 phút, còn ~30 phút
+12-04 17:49:01 INFO step 2380/3957 ep 1 loss 0.8259 lr 3.62e-05 gn 1.43 mem 6.4GB  | 44.4 phút, còn ~29 phút
+12-04 17:49:23 INFO step 2400/3957 ep 1 loss 0.9272 lr 3.54e-05 gn 1.54 mem 6.4GB  | 44.7 phút, còn ~29 phút
+12-04 17:49:48 INFO step 2420/3957 ep 1 loss 0.8581 lr 3.46e-05 gn 1.44 mem 6.4GB  | 45.1 phút, còn ~29 phút
+12-04 17:50:09 INFO step 2440/3957 ep 1 loss 0.8710 lr 3.38e-05 gn 1.80 mem 6.4GB  | 45.5 phút, còn ~28 phút
+12-04 17:50:30 INFO step 2460/3957 ep 1 loss 0.8991 lr 3.31e-05 gn 1.27 mem 6.4GB  | 45.8 phút, còn ~28 phút
+12-04 17:50:51 INFO step 2480/3957 ep 1 loss 0.8398 lr 3.23e-05 gn 1.81 mem 6.4GB  | 46.2 phút, còn ~28 phút
+12-04 17:51:12 INFO step 2500/3957 ep 1 loss 0.8917 lr 3.15e-05 gn 1.56 mem 6.4GB  | 46.5 phút, còn ~27 phút
+12-04 17:51:33 INFO step 2520/3957 ep 1 loss 0.8464 lr 3.08e-05 gn 1.24 mem 6.4GB  | 46.9 phút, còn ~27 phút
+12-04 17:51:54 INFO step 2540/3957 ep 1 loss 0.9292 lr 3.00e-05 gn 1.39 mem 6.4GB  | 47.2 phút, còn ~26 phút
+12-04 17:52:15 INFO step 2560/3957 ep 1 loss 0.8772 lr 2.93e-05 gn 1.38 mem 6.4GB  | 47.6 phút, còn ~26 phút
+12-04 17:52:36 INFO step 2580/3957 ep 1 loss 0.8789 lr 2.85e-05 gn 1.32 mem 6.4GB  | 47.9 phút, còn ~26 phút
+12-04 17:52:57 INFO step 2600/3957 ep 1 loss 0.8508 lr 2.78e-05 gn 1.26 mem 6.4GB  | 48.3 phút, còn ~25 phút
+12-04 17:53:18 INFO step 2620/3957 ep 1 loss 0.8620 lr 2.71e-05 gn 1.29 mem 6.4GB  | 48.6 phút, còn ~25 phút
+12-04 17:54:08 INFO epoch 2 val_loss 0.9762 {}
+12-04 17:54:10 INFO best.pt <- epoch 2
+12-04 17:54:17 INFO step 2640/3957 ep 2 loss 0.9018 lr 2.63e-05 gn 1.53 mem 6.4GB  | 49.6 phút, còn ~25 phút
+12-04 17:54:38 INFO step 2660/3957 ep 2 loss 0.8316 lr 2.56e-05 gn 1.31 mem 6.4GB  | 50.0 phút, còn ~24 phút
+12-04 17:54:59 INFO step 2680/3957 ep 2 loss 0.7530 lr 2.49e-05 gn 1.43 mem 6.4GB  | 50.3 phút, còn ~24 phút
+12-04 17:55:20 INFO step 2700/3957 ep 2 loss 0.7709 lr 2.42e-05 gn 1.31 mem 6.4GB  | 50.7 phút, còn ~24 phút
+12-04 17:56:12 INFO step 2720/3957 ep 2 loss 0.7449 lr 2.35e-05 gn 1.54 mem 6.4GB  | 51.5 phút, còn ~23 phút
+12-04 17:56:33 INFO step 2740/3957 ep 2 loss 0.7398 lr 2.28e-05 gn 1.60 mem 6.4GB  | 51.9 phút, còn ~23 phút
+12-04 17:56:54 INFO step 2760/3957 ep 2 loss 0.7791 lr 2.21e-05 gn 1.40 mem 6.4GB  | 52.2 phút, còn ~23 phút
+12-04 17:57:15 INFO step 2780/3957 ep 2 loss 0.7261 lr 2.15e-05 gn 1.56 mem 6.4GB  | 52.6 phút, còn ~22 phút
+12-04 17:57:36 INFO step 2800/3957 ep 2 loss 0.8314 lr 2.08e-05 gn 1.56 mem 6.4GB  | 52.9 phút, còn ~22 phút
+12-04 17:58:02 INFO step 2820/3957 ep 2 loss 0.7214 lr 2.01e-05 gn 1.32 mem 6.4GB  | 53.4 phút, còn ~22 phút
+12-04 17:58:34 INFO step 2840/3957 ep 2 loss 0.6829 lr 1.95e-05 gn 1.41 mem 6.4GB  | 53.9 phút, còn ~21 phút
+12-04 17:59:05 INFO step 2860/3957 ep 2 loss 0.7853 lr 1.88e-05 gn 1.65 mem 6.4GB  | 54.4 phút, còn ~21 phút
+12-04 17:59:37 INFO step 2880/3957 ep 2 loss 0.7568 lr 1.82e-05 gn 1.61 mem 6.4GB  | 55.0 phút, còn ~21 phút
+12-04 18:00:08 INFO step 2900/3957 ep 2 loss 0.7599 lr 1.76e-05 gn 1.70 mem 6.4GB  | 55.5 phút, còn ~20 phút
+12-04 18:00:39 INFO step 2920/3957 ep 2 loss 0.7495 lr 1.69e-05 gn 1.42 mem 6.4GB  | 56.0 phút, còn ~20 phút
+12-04 18:01:11 INFO step 2940/3957 ep 2 loss 0.8239 lr 1.63e-05 gn 1.57 mem 6.4GB  | 56.5 phút, còn ~20 phút
+12-04 18:01:43 INFO step 2960/3957 ep 2 loss 0.7494 lr 1.57e-05 gn 1.57 mem 6.4GB  | 57.1 phút, còn ~19 phút
+12-04 18:02:14 INFO step 2980/3957 ep 2 loss 0.7125 lr 1.51e-05 gn 1.74 mem 6.4GB  | 57.6 phút, còn ~19 phút
+12-04 18:02:46 INFO step 3000/3957 ep 2 loss 0.7938 lr 1.46e-05 gn 1.77 mem 6.4GB  | 58.1 phút, còn ~19 phút
+12-04 18:03:23 INFO step 3020/3957 ep 2 loss 0.8210 lr 1.40e-05 gn 1.52 mem 6.4GB  | 58.7 phút, còn ~18 phút
+12-04 18:03:55 INFO step 3040/3957 ep 2 loss 0.7620 lr 1.34e-05 gn 1.62 mem 6.4GB  | 59.3 phút, còn ~18 phút
+12-04 18:04:34 INFO step 3060/3957 ep 2 loss 0.7769 lr 1.29e-05 gn 1.66 mem 6.4GB  | 59.9 phút, còn ~18 phút
+12-04 18:05:13 INFO step 3080/3957 ep 2 loss 0.7281 lr 1.23e-05 gn 1.52 mem 6.4GB  | 60.6 phút, còn ~17 phút
+12-04 18:05:53 INFO step 3100/3957 ep 2 loss 0.7895 lr 1.18e-05 gn 1.56 mem 6.4GB  | 61.2 phút, còn ~17 phút
+12-04 18:06:32 INFO step 3120/3957 ep 2 loss 0.7188 lr 1.13e-05 gn 1.65 mem 6.4GB  | 61.9 phút, còn ~17 phút
+12-04 18:07:12 INFO step 3140/3957 ep 2 loss 0.7442 lr 1.08e-05 gn 1.61 mem 6.4GB  | 62.5 phút, còn ~16 phút
+12-04 18:07:51 INFO step 3160/3957 ep 2 loss 0.7845 lr 1.03e-05 gn 1.63 mem 6.4GB  | 63.2 phút, còn ~16 phút
+12-04 18:08:30 INFO step 3180/3957 ep 2 loss 0.8116 lr 9.77e-06 gn 1.73 mem 6.4GB  | 63.8 phút, còn ~16 phút
+12-04 18:09:10 INFO step 3200/3957 ep 2 loss 0.7460 lr 9.29e-06 gn 1.61 mem 6.4GB  | 64.5 phút, còn ~15 phút
+12-04 18:09:49 INFO step 3220/3957 ep 2 loss 0.7608 lr 8.82e-06 gn 1.57 mem 6.4GB  | 65.2 phút, còn ~15 phút
+12-04 18:10:27 INFO step 3240/3957 ep 2 loss 0.7431 lr 8.36e-06 gn 1.55 mem 6.4GB  | 65.8 phút, còn ~15 phút
+12-04 18:11:07 INFO step 3260/3957 ep 2 loss 0.7553 lr 7.92e-06 gn 1.56 mem 6.4GB  | 66.5 phút, còn ~14 phút
+12-04 18:11:47 INFO step 3280/3957 ep 2 loss 0.8221 lr 7.48e-06 gn 1.98 mem 6.4GB  | 67.1 phút, còn ~14 phút
+12-04 18:12:19 INFO step 3300/3957 ep 2 loss 0.8027 lr 7.05e-06 gn 1.55 mem 6.4GB  | 67.7 phút, còn ~13 phút
+12-04 18:13:12 INFO step 3320/3957 ep 2 loss 0.7552 lr 6.64e-06 gn 1.37 mem 6.4GB  | 68.5 phút, còn ~13 phút
+12-04 18:14:00 INFO step 3340/3957 ep 2 loss 0.7693 lr 6.24e-06 gn 1.49 mem 6.4GB  | 69.3 phút, còn ~13 phút
+12-04 18:14:43 INFO step 3360/3957 ep 2 loss 0.7460 lr 5.85e-06 gn 2.13 mem 6.4GB  | 70.1 phút, còn ~12 phút
+12-04 18:15:22 INFO step 3380/3957 ep 2 loss 0.7835 lr 5.47e-06 gn 1.87 mem 6.4GB  | 70.7 phút, còn ~12 phút
+12-04 18:16:00 INFO step 3400/3957 ep 2 loss 0.7152 lr 5.10e-06 gn 1.39 mem 6.4GB  | 71.3 phút, còn ~12 phút
+12-04 18:16:39 INFO step 3420/3957 ep 2 loss 0.7562 lr 4.75e-06 gn 1.77 mem 6.4GB  | 72.0 phút, còn ~11 phút
+12-04 18:17:18 INFO step 3440/3957 ep 2 loss 0.7366 lr 4.41e-06 gn 1.53 mem 6.4GB  | 72.6 phút, còn ~11 phút
+12-04 18:17:58 INFO step 3460/3957 ep 2 loss 0.7547 lr 4.08e-06 gn 1.76 mem 6.4GB  | 73.3 phút, còn ~11 phút
+12-04 18:18:37 INFO step 3480/3957 ep 2 loss 0.7534 lr 3.76e-06 gn 1.73 mem 6.4GB  | 74.0 phút, còn ~10 phút
+12-04 18:19:17 INFO step 3500/3957 ep 2 loss 0.7348 lr 3.46e-06 gn 2.14 mem 6.4GB  | 74.6 phút, còn ~10 phút
+12-04 18:19:56 INFO step 3520/3957 ep 2 loss 0.7683 lr 3.16e-06 gn 1.67 mem 6.4GB  | 75.3 phút, còn ~9 phút
+12-04 18:20:35 INFO step 3540/3957 ep 2 loss 0.7930 lr 2.88e-06 gn 1.74 mem 6.4GB  | 75.9 phút, còn ~9 phút
+12-04 18:21:15 INFO step 3560/3957 ep 2 loss 0.7413 lr 2.62e-06 gn 1.88 mem 6.4GB  | 76.6 phút, còn ~9 phút
+12-04 18:21:54 INFO step 3580/3957 ep 2 loss 0.7466 lr 2.36e-06 gn 1.78 mem 6.4GB  | 77.2 phút, còn ~8 phút
+12-04 18:22:34 INFO step 3600/3957 ep 2 loss 0.7676 lr 2.12e-06 gn 1.73 mem 6.4GB  | 77.9 phút, còn ~8 phút
+12-04 18:23:19 INFO step 3620/3957 ep 2 loss 0.7586 lr 1.89e-06 gn 1.79 mem 6.4GB  | 78.7 phút, còn ~7 phút
+12-04 18:23:53 INFO step 3640/3957 ep 2 loss 0.7537 lr 1.67e-06 gn 1.84 mem 6.4GB  | 79.2 phút, còn ~7 phút
+12-04 18:24:42 INFO step 3660/3957 ep 2 loss 0.7761 lr 1.47e-06 gn 1.83 mem 6.4GB  | 80.0 phút, còn ~6 phút
+12-04 18:25:31 INFO step 3680/3957 ep 2 loss 0.7493 lr 1.28e-06 gn 1.60 mem 6.4GB  | 80.9 phút, còn ~6 phút
+12-04 18:26:09 INFO step 3700/3957 ep 2 loss 0.7731 lr 1.10e-06 gn 1.42 mem 6.4GB  | 81.5 phút, còn ~6 phút
+12-04 18:26:49 INFO step 3720/3957 ep 2 loss 0.7176 lr 9.37e-07 gn 1.61 mem 6.4GB  | 82.2 phút, còn ~5 phút
+12-04 18:27:27 INFO step 3740/3957 ep 2 loss 0.7620 lr 7.86e-07 gn 1.81 mem 6.4GB  | 82.8 phút, còn ~5 phút
+12-04 18:28:07 INFO step 3760/3957 ep 2 loss 0.7971 lr 6.48e-07 gn 1.53 mem 6.4GB  | 83.5 phút, còn ~4 phút
+12-04 18:28:46 INFO step 3780/3957 ep 2 loss 0.8060 lr 5.24e-07 gn 1.92 mem 6.4GB  | 84.1 phút, còn ~4 phút
+12-04 18:29:25 INFO step 3800/3957 ep 2 loss 0.7818 lr 4.12e-07 gn 1.64 mem 6.4GB  | 84.8 phút, còn ~4 phút
+12-04 18:30:04 INFO step 3820/3957 ep 2 loss 0.7746 lr 3.14e-07 gn 1.41 mem 6.4GB  | 85.4 phút, còn ~3 phút
+12-04 18:30:42 INFO step 3840/3957 ep 2 loss 0.7778 lr 2.29e-07 gn 1.66 mem 6.4GB  | 86.0 phút, còn ~3 phút
+12-04 18:31:21 INFO step 3860/3957 ep 2 loss 0.7958 lr 1.57e-07 gn 1.71 mem 6.4GB  | 86.7 phút, còn ~2 phút
+12-04 18:32:00 INFO step 3880/3957 ep 2 loss 0.7252 lr 9.92e-08 gn 1.77 mem 6.4GB  | 87.3 phút, còn ~2 phút
+12-04 18:32:39 INFO step 3900/3957 ep 2 loss 0.7682 lr 5.44e-08 gn 1.65 mem 6.4GB  | 88.0 phút, còn ~1 phút
+12-04 18:33:24 INFO step 3920/3957 ep 2 loss 0.7646 lr 2.29e-08 gn 1.51 mem 6.4GB  | 88.7 phút, còn ~1 phút
+12-04 18:34:03 INFO step 3940/3957 ep 2 loss 0.7334 lr 4.84e-09 gn 1.35 mem 6.4GB  | 89.4 phút, còn ~0 phút
+12-04 18:35:36 INFO epoch 3 val_loss 0.9935 {}
+12-04 18:35:42 INFO xong R1 sau 91.0 phút

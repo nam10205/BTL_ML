@@ -1,0 +1,25 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+đọc mục lục images.zip từ xa ...
+  558788 file trong zip
+chọn 100000 mẫu, tải từng ảnh + resize 384x384 (32 luồng) ...
+  5000/100000  1.4 phút, còn ~27 phút
+  10000/100000  2.7 phút, còn ~24 phút
+  15000/100000  3.9 phút, còn ~22 phút
+  20000/100000  5.3 phút, còn ~21 phút
+  25000/100000  6.5 phút, còn ~20 phút
+  30000/100000  7.8 phút, còn ~18 phút
+  35000/100000  9.8 phút, còn ~18 phút
+  40000/100000  11.0 phút, còn ~17 phút
+  45000/100000  12.4 phút, còn ~15 phút
+  50000/100000  13.6 phút, còn ~14 phút
+  55000/100000  14.8 phút, còn ~12 phút
+  60000/100000  16.0 phút, còn ~11 phút
+  65000/100000  17.2 phút, còn ~9 phút
+  70000/100000  18.3 phút, còn ~8 phút
+  75000/100000  19.4 phút, còn ~6 phút
+  80000/100000  20.5 phút, còn ~5 phút
+  85000/100000  21.7 phút, còn ~4 phút
+  90000/100000  22.8 phút, còn ~3 phút
+  95000/100000  24.0 phút, còn ~1 phút
+  100000/100000  25.1 phút, còn ~0 phút
+xong: 100000 mẫu -> /home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/llava/align.jsonl

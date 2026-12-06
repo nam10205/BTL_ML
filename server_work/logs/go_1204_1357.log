@@ -1,0 +1,132 @@
+log: /home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/work/logs/go_1204_1357.log
+
+######## 1/4 môi trường (12-04 13:57)
+Driver CUDA 12.5 -> torch bản cu124
+Using CPython 3.11.11
+Creating virtual environment at: /home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/venv
+Activate with: source /home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/venv/bin/activate
+Using Python 3.11.11 environment at: /home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/venv
+Resolved 26 packages in 1.54s
+Downloading nvidia-cudnn-cu12 (634.0MiB)
+Downloading nvidia-nccl-cu12 (179.9MiB)
+Downloading numpy (16.1MiB)
+Downloading pillow (6.8MiB)
+Downloading networkx (2.0MiB)
+Downloading sympy (5.9MiB)
+Downloading torchvision (6.9MiB)
+Downloading nvidia-cuda-nvrtc-cu12 (23.5MiB)
+Downloading torch (732.9MiB)
+Downloading triton (159.0MiB)
+Downloading nvidia-cufft-cu12 (201.7MiB)
+Downloading nvidia-cublas-cu12 (346.6MiB)
+Downloading nvidia-cusparse-cu12 (197.8MiB)
+Downloading nvidia-cuda-cupti-cu12 (13.2MiB)
+Downloading nvidia-cusolver-cu12 (122.0MiB)
+Downloading nvidia-cusparselt-cu12 (143.1MiB)
+Downloading nvidia-curand-cu12 (53.7MiB)
+Downloading nvidia-nvjitlink-cu12 (20.1MiB)
+ Downloaded torchvision
+ Downloaded nvidia-cuda-nvrtc-cu12
+ Downloaded nvidia-cuda-cupti-cu12
+ Downloaded triton
+ Downloaded nvidia-nvjitlink-cu12
+ Downloaded nvidia-nccl-cu12
+ Downloaded networkx
+ Downloaded nvidia-cufft-cu12
+ Downloaded nvidia-curand-cu12
+ Downloaded nvidia-cusolver-cu12
+ Downloaded torch
+ Downloaded nvidia-cusparse-cu12
+ Downloaded nvidia-cusparselt-cu12
+ Downloaded nvidia-cublas-cu12
+ Downloaded sympy
+ Downloaded nvidia-cudnn-cu12
+ Downloaded pillow
+ Downloaded numpy
+Prepared 26 packages in 1m 48s
+Installed 26 packages in 229ms
+ + filelock==4.2.4
+ + fsspec==2026.9.0
+ + jinja2==3.1.6
+ + markupsafe==3.0.3
+ + mpmath==1.3.0
+ + networkx==3.6.1
+ + numpy==2.4.6
+ + nvidia-cublas-cu12==12.4.5.8
+ + nvidia-cuda-cupti-cu12==12.4.127
+ + nvidia-cuda-nvrtc-cu12==12.4.127
+ + nvidia-cuda-runtime-cu12==12.4.127
+ + nvidia-cudnn-cu12==9.1.0.70
+ + nvidia-cufft-cu12==11.2.1.3
+ + nvidia-curand-cu12==10.3.5.147
+ + nvidia-cusolver-cu12==11.6.1.9
+ + nvidia-cusparse-cu12==12.3.1.170
+ + nvidia-cusparselt-cu12==0.6.2
+ + nvidia-nccl-cu12==2.21.5
+ + nvidia-nvjitlink-cu12==12.4.127
+ + nvidia-nvtx-cu12==12.4.127
+ + pillow==13.0.0
+ + sympy==1.13.1
+ + torch==2.6.0+cu124
+ + torchvision==0.21.0+cu124
+ + triton==3.2.0
+ + typing-extensions==4.16.0
+Using Python 3.11.11 environment at: /home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/venv
+Resolved 58 packages in 1.87s
+   Updating https://github.com/JJJYmmm/Multimodal-RoPEs (cd413b9e239e916e03234e9b4b64c3420aeb5419)
+Downloading transformers (10.2MiB)
+Downloading hf-xet (4.1MiB)
+Downloading pydantic-core (2.2MiB)
+Downloading tokenizers (3.1MiB)
+Downloading pygments (1.2MiB)
+Downloading pycocoevalcap (99.5MiB)
+ Downloaded pygments
+ Downloaded pydantic-core
+ Downloaded tokenizers
+ Downloaded hf-xet
+    Updated https://github.com/JJJYmmm/Multimodal-RoPEs (cd413b9e239e916e03234e9b4b64c3420aeb5419)
+   Building multimodal-ropes @ git+https://github.com/JJJYmmm/Multimodal-RoPEs@cd413b9e239e916e03234e9b4b64c3420aeb5419
+ Downloaded transformers
+      Built multimodal-ropes @ git+https://github.com/JJJYmmm/Multimodal-RoPEs@cd413b9e239e916e03234e9b4b64c3420aeb5419
+ Downloaded pycocoevalcap
+Prepared 33 packages in 32.56s
+Installed 33 packages in 314ms
+ + accelerate==1.16.0
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + certifi==2026.11.20
+ + click==8.5.1
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore==1.0.9
+ + httpx==0.29.0
+ + huggingface-hub==1.33.0
+ + idna==3.21
+ + markdown-it-py==4.3.0
+ + mdurl==0.1.2
+ + multimodal-ropes==0.1.0 (from git+https://github.com/JJJYmmm/Multimodal-RoPEs@cd413b9e239e916e03234e9b4b64c3420aeb5419)
+ + packaging==26.4
+ + peft==0.22.0
+ + psutil==7.2.2
+ + pycocoevalcap==1.2
+ + pycocotools==2.0.11
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.0
+ + pyyaml==6.0.4
+ + regex==2026.12.2
+ + rich==15.0.0
+ + safetensors==0.8.0
+ + shellingham==1.5.4
+ + tokenizers==0.22.2
+ + tqdm==4.70.1
+ + transformers==5.3.0
+ + typer==0.29.3
+ + typing-inspection==0.4.5
+/home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/venv/lib/python3.11/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 5.3.0. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+torch 2.6.0+cu124 | CUDA 12.4 | GPU: NVIDIA GeForce RTX 4090
+transformers 5.3.0 | peft 0.22.0
+multimodal_ropes OK
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
