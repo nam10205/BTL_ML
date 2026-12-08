@@ -12,3 +12,4 @@ data384/data384/images/
 *.pt
 *.safetensors
 *.bin
+models/

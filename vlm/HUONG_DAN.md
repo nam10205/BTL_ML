@@ -24,6 +24,8 @@ GPU: RTX 4090 dùng chung, mỗi tiến trình bị khóa trần **16 GB** (`MAX
 | `scripts/gate_norm.py` | Đo ‖gate·F‖ / ‖f‖: fusion thực sự làm đổi đặc trưng ảnh bao nhiêu |
 | `go.sh` | Chạy 1 mạch: cài môi trường, tải data, chạy thử, rồi mọi run |
 | `run_all.sh` | Chạy lần lượt mọi run, tự bỏ qua phần đã xong, tự resume |
+| `demo.py` | Giao diện web để gửi 2 ảnh và so câu trả lời của R8 với R5 hoặc R1 (mục 12) |
+| `scripts/pick_demo_examples.py` | Chọn sẵn các cặp ảnh test cho demo, chép vào `demo_examples/` |
 | `tests/smoke_test.py` | Kiểm tra logic bằng model tí hon (PE, fusion, padding, sinh câu) |
 
 Các run:
@@ -308,3 +310,41 @@ Mỗi run thêm khoảng 125 MB (`best.pt`). Cả vòng 2 tốn khoảng 1.5 GB 
 cd /Users/namtran/orca/workspaces/btl_ml/salmon
 rsync -avP --exclude '*.pt' user@server:/home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/work/ server_work/
 ```
+
+## 12. Demo trên máy cá nhân
+
+`demo.py` mở một trang web ở `http://127.0.0.1:7860`. Trên trang có 2 ô chọn ảnh, ô câu hỏi, nút chọn cặp model (R8 với R5, R8 với R1, hoặc cả ba) và 9 cặp ảnh mẫu lấy từ tập test. Mỗi ảnh mẫu kèm câu đáp án và lý do chọn, ví dụ "R5 tả ảnh CLEVR tốt hơn" hay "R8 nhận ra hai ảnh giống nhau, R5 thì không".
+
+Demo chỉ nạp SigLIP2 và Qwen3 một lần. Đổi model thì nó thay phần đã train (fusion, projector, LoRA) và cách mã hoá vị trí, nên chạy cả 3 model cũng chỉ tốn bộ nhớ của khoảng 1 model (khoảng 4.5 GB ở bf16). Thiết bị được chọn tự động: CUDA, rồi MPS (Mac), rồi CPU.
+
+Trên Mac M4 Pro, mỗi câu trả lời mất khoảng 1–2 giây. Trên Mac demo chạy fp32 chứ không chạy bf16, vì bf16 trên MPS đôi khi sinh câu lỗi (kiểu "I\n\nThere is..."). Server sinh câu ở bf16, nên khoảng 6/10 câu trên Mac giống từng chữ với `pred_test.jsonl`, phần còn lại lệch vài từ. `scripts/pick_demo_examples.py` chạy lại từng ứng viên trên máy và chỉ giữ mẫu vẫn đúng như lý do chọn khi chạy fp32.
+
+Cần có `best.pt` của các run muốn so trong `server_work/runs/<run>/` (lấy về bằng rsync như mục 9).
+
+### Mac (Apple Silicon)
+
+```bash
+cd /Users/namtran/orca/workspaces/btl_ml/salmon
+uv venv -p 3.11 .venv
+uv pip install -p .venv/bin/python -r vlm/requirements-demo.txt
+ROOT=$PWD .venv/bin/python vlm/scripts/slim_vision.py   # tải SigLIP2 và Qwen3 (khoảng 8 GB), chỉ chạy lần đầu
+.venv/bin/python vlm/demo.py
+```
+
+### Windows có GPU NVIDIA
+
+Cài torch bản CUDA trước rồi mới cài phần còn lại (chạy trong PowerShell, ở thư mục repo):
+
+```powershell
+uv venv -p 3.11 .venv
+uv pip install -p .venv\Scripts\python.exe torch torchvision --index-url https://download.pytorch.org/whl/cu126
+uv pip install -p .venv\Scripts\python.exe -r vlm/requirements-demo.txt
+$env:ROOT = (Get-Location).Path
+.venv\Scripts\python.exe vlm\scripts\slim_vision.py
+.venv\Scripts\python.exe vlm\demo.py
+```
+
+Card 4 GB VRAM (đa số RTX 3050 bản laptop) không đủ chỗ cho model ở bf16. Khi đó chạy `python vlm\demo.py --device cpu` (cần khoảng 10 GB RAM trống, chậm hơn nhiều).
+
+Thêm `--share` nếu muốn Gradio tạo link công khai tạm thời để người khác mở từ máy khác.
+

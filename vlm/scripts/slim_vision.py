@@ -9,10 +9,13 @@ import os
 import shutil
 import sys
 
+# giống config.sh: không dùng kho blobs chung, để xoá thư mục model là xoá luôn trọng số (máy cá nhân không source config.sh)
+os.environ.setdefault("HF_HUB_DISABLE_SHARED_BLOBS", "1")
+
 import torch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from common import LLM_NAME, VISION_HF, VISION_SLIM, env_path, hf_fetch  # noqa: E402
+from common import LLM_NAME, VISION_HF, VISION_SLIM, hf_fetch  # noqa: E402
 
 
 def main():
@@ -31,7 +34,8 @@ def main():
         shutil.rmtree(VISION_SLIM, ignore_errors=True)  # bản dở từ lần trước (nếu có)
         os.replace(tmp, VISION_SLIM)
         print("đã lưu", VISION_SLIM, f"({sum(p.numel() for p in m.parameters()) / 1e6:.0f}M tham số)")
-    cache = os.path.join(env_path("HF_HOME"), "hub", "models--" + VISION_HF.replace("/", "--"))
+    from huggingface_hub import constants
+    cache = os.path.join(constants.HF_HUB_CACHE, "models--" + VISION_HF.replace("/", "--"))
     if os.path.isdir(cache):
         shutil.rmtree(cache)
         print("đã xoá bản gốc", cache)

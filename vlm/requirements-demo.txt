@@ -1,0 +1,11 @@
+# Thư viện cho demo.py trên máy cá nhân. torch lấy bản mặc định trên PyPI (Mac dùng được MPS);
+# Windows có GPU NVIDIA thì cài torch bản CUDA trước, xem HUONG_DAN.md mục 12.
+torch
+torchvision
+transformers==5.3.0
+peft==0.22.0
+multimodal-ropes @ git+https://github.com/JJJYmmm/Multimodal-RoPEs@cd413b9e239e916e03234e9b4b64c3420aeb5419
+gradio>=6,<7
+huggingface_hub
+pillow
+numpy

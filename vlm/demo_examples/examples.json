@@ -1,0 +1,200 @@
+[
+ {
+  "pair": "R8 vs R5",
+  "why": "R5 tả ảnh CLEVR tốt hơn",
+  "id": "clevr-change/434",
+  "source": "clevr-change",
+  "images": [
+   "00_1.jpg",
+   "00_2.jpg"
+  ],
+  "question": "Explain the disparities between the first and second image.",
+  "ref": "The tiny green metal cube that is behind the small gray rubber ball became cyan.",
+  "test_preds": {
+   "R1": "The large brown metal ball that is on the left side of the large yellow metal block changed its location.",
+   "R5": "The tiny green metal cube that is on the right side of the brown metal object changed to cyan.",
+   "R8": "The big yellow shiny block that is on the left side of the big brown shiny thing changed its location."
+  },
+  "local_preds": {
+   "R8": "The big brown shiny ball that is on the left side of the big yellow metal block is in a different location.",
+   "R5": "The tiny green metal cube that is on the left side of the brown metal object changed to cyan.",
+   "R1": "The large brown metal ball that is on the left side of the large yellow metal block changed its location."
+  }
+ },
+ {
+  "pair": "R8 vs R5",
+  "why": "R5 tả ảnh CLEVR tốt hơn",
+  "id": "clevr-change/2375",
+  "source": "clevr-change",
+  "images": [
+   "01_1.jpg",
+   "01_2.jpg"
+  ],
+  "question": "What's the difference between 2 images?",
+  "ref": "The small brown matte block in front of the tiny purple shiny cube has been newly placed.",
+  "test_preds": {
+   "R1": "The tiny brown rubber block that is on the right side of the tiny yellow metal cylinder has been newly placed.",
+   "R5": "The tiny brown rubber block that is in front of the small purple metal cylinder has been newly placed.",
+   "R8": "The tiny purple metallic block that is in front of the tiny yellow shiny cylinder changed to rubber."
+  },
+  "local_preds": {
+   "R8": "The tiny purple metallic block that is in front of the tiny yellow shiny cylinder changed to rubber.",
+   "R5": "The tiny brown rubber cube that is in front of the small purple metal cylinder has been newly placed.",
+   "R1": "The tiny brown rubber block that is on the right side of the tiny yellow metal cylinder has been newly placed."
+  }
+ },
+ {
+  "pair": "R8 vs R5",
+  "why": "R8 nhận ra hai ảnh giống nhau, R5 thì không",
+  "id": "no-change/test/00005",
+  "source": "no-change",
+  "images": [
+   "02_1.jpg",
+   "02_2.jpg"
+  ],
+  "question": "What is the difference between the two images?",
+  "ref": "There is no visible difference between the two images.",
+  "test_preds": {
+   "R1": "The blue truck is in a different place in the two images.",
+   "R5": "The blue truck is in a different place in the two images.",
+   "R8": "The two images show the same scene; nothing has changed between them."
+  },
+  "local_preds": {
+   "R8": "There is no visible difference between the two images.",
+   "R5": "The blue truck has moved slightly.",
+   "R1": "The blue truck is in a different place in the two images."
+  }
+ },
+ {
+  "pair": "R8 vs R5",
+  "why": "R8 nhận ra hai ảnh giống nhau, R5 thì không",
+  "id": "no-change/test/00018",
+  "source": "no-change",
+  "images": [
+   "03_1.jpg",
+   "03_2.jpg"
+  ],
+  "question": "What distinguishes these two images?",
+  "ref": "There is no visible difference between the two images.",
+  "test_preds": {
+   "R1": "The second image no longer contains the cat.",
+   "R5": "In the second image, the floor is made of marble.",
+   "R8": "There is no visible difference between the two images."
+  },
+  "local_preds": {
+   "R8": "There are no differences between the two images apart from slight changes in camera framing and brightness.",
+   "R5": "In the second image, the floor is made of marble.",
+   "R1": "The second image no longer contains the cat."
+  }
+ },
+ {
+  "pair": "R8 vs R5",
+  "why": "R8 tả ảnh chim tốt hơn",
+  "id": "birds-to-words/val/birds-to-words-593",
+  "source": "birds-to-words",
+  "images": [
+   "04_1.jpg",
+   "04_2.jpg"
+  ],
+  "question": "What are the differences in appearance between the first bird and the second bird in terms of coloring and body shape?",
+  "ref": "The second bird has more neon coloring than the first bird. The second bird is a bit stouter and chubbier than the first bird.",
+  "test_preds": {
+   "R1": "The first bird is brown and white with a brown and white head. The second bird is black and white with a black and white head. The first bird has a more rounded body than the second bird.",
+   "R5": "The first bird has a brown and white coloring with a brown and white tuft. The second bird has a black and white coloring with a black and white tuft. The first bird has a more rounded body shape. The second bird has a more elongated body shape.",
+   "R8": "The first bird has more brown coloring than the second bird. The second bird has a more rounded body than the first bird."
+  },
+  "local_preds": {
+   "R8": "The first bird has more brown coloring than the second bird. The second bird has a more rounded body than the first bird.",
+   "R5": "The first bird has a brown and white coloring with a brown and white tuft. The second bird has a black and white coloring with a black and white tuft. The first bird has a more rounded body shape. The second bird has a more elongated body shape.",
+   "R1": "The first bird is brown and white with a brown and white head. The second bird is black and white with a black and white head. The first bird has a more rounded body than the second bird."
+  }
+ },
+ {
+  "pair": "R8 vs R1",
+  "why": "R8 tả đúng hơn R1",
+  "id": "magicbrush/train/480447_t1",
+  "source": "magicbrush",
+  "images": [
+   "05_1.jpg",
+   "05_2.jpg"
+  ],
+  "question": "Point out the variations between the two images.",
+  "ref": "The second image no longer contains the space shuttle.",
+  "test_preds": {
+   "R1": "In the second image, the space shuttle has been replaced with a plane.",
+   "R5": "The two images show the same scene; nothing has changed between them.",
+   "R8": "The second image no longer contains the space shuttle."
+  },
+  "local_preds": {
+   "R8": "The second image no longer contains the space shuttle.",
+   "R5": "The second image no longer contains the space shuttle.",
+   "R1": "In the second image, the space shuttle has been replaced with a plane."
+  }
+ },
+ {
+  "pair": "R8 vs R1",
+  "why": "R8 tả đúng hơn R1",
+  "id": "spot-the-diff/MIMICIT-SD_INS_03144",
+  "source": "spot-the-diff",
+  "images": [
+   "06_1.jpg",
+   "06_2.jpg"
+  ],
+  "question": "What is the difference between the two images?",
+  "ref": "The silver car in the parking lot is present in the first image, but it is no longer there in the second image.",
+  "test_preds": {
+   "R1": "The car is missing in the second image.",
+   "R5": "The car in the first image is not present in the second image.",
+   "R8": "The car is present in the first image but not in the second image."
+  },
+  "local_preds": {
+   "R8": "The car is present in the first image but not in the second image.",
+   "R5": "The car is missing in the second image.",
+   "R1": "The car is missing in the second image."
+  }
+ },
+ {
+  "pair": "R8 vs R1",
+  "why": "R8 nhận ra hai ảnh giống nhau, R1 thì không",
+  "id": "no-change/test/00022",
+  "source": "no-change",
+  "images": [
+   "07_1.jpg",
+   "07_2.jpg"
+  ],
+  "question": "What distinguishes these two images?",
+  "ref": "The two images show the same scene; nothing has changed between them.",
+  "test_preds": {
+   "R1": "The second image no longer contains the rocks.",
+   "R5": "The second image no longer contains the red boat.",
+   "R8": "The two images show the same scene; nothing has changed between them."
+  },
+  "local_preds": {
+   "R8": "There is no visible difference between the two images.",
+   "R5": "The second image no longer contains the red boat.",
+   "R1": "The second image no longer contains the rocks."
+  }
+ },
+ {
+  "pair": "R8 vs R1",
+  "why": "R1 tả tốt hơn R8",
+  "id": "clevr-change/2356",
+  "source": "clevr-change",
+  "images": [
+   "08_1.jpg",
+   "08_2.jpg"
+  ],
+  "question": "Can you highlight the differences in these two images?",
+  "ref": "The small yellow rubber cube that is in front of the small green rubber cylinder has been newly placed.",
+  "test_preds": {
+   "R1": "The tiny yellow rubber cube that is in front of the small purple matte thing has been newly placed.",
+   "R5": "The tiny yellow rubber block that is on the left side of the large green rubber thing has been newly placed.",
+   "R8": "The tiny yellow rubber cube that is on the right side of the tiny purple matte thing has been newly placed."
+  },
+  "local_preds": {
+   "R8": "The tiny yellow rubber cube that is on the right side of the tiny purple matte thing has been newly placed.",
+   "R5": "The tiny yellow rubber block that is on the left side of the large green rubber thing has been newly placed.",
+   "R1": "The tiny yellow rubber cube that is in front of the tiny cyan rubber thing has been newly placed."
+  }
+ }
+]

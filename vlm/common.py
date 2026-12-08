@@ -13,7 +13,9 @@ from PIL import Image
 # ---------------------------------------------------------------- model
 VISION_HF = "google/siglip2-so400m-patch16-384"
 # scripts/slim_vision.py lưu riêng phần ảnh (bf16, ~0,9 GB thay vì 4,5 GB) vào đây; có thì dùng bản này
-VISION_SLIM = os.path.join(os.environ.get("ROOT", "."), "models", "siglip2-so400m-vision")
+# ROOT do config.sh đặt trên server; trên máy cá nhân không có thì lấy thư mục repo (cha của vlm/)
+_ROOT = os.environ.get("ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+VISION_SLIM = os.path.join(_ROOT, "models", "siglip2-so400m-vision")
 VISION_NAME = os.environ.get("VLM_VISION") or (
     VISION_SLIM if os.path.isfile(os.path.join(VISION_SLIM, "config.json")) else VISION_HF)
 LLM_NAME = os.environ.get("VLM_LLM", "Qwen/Qwen3-1.7B")
@@ -67,9 +69,10 @@ ROUND2 = ["R8", "R1s1", "R5s1", "R2s1", "R8s1", "R10", "R9", "R1s2", "R5s2", "R2
 
 
 # ---------------------------------------------------------------- ảnh
-def load_image(path: str) -> torch.Tensor:
-    """Đọc ảnh -> tensor (3, 384, 384), chuẩn hoá giống SiglipImageProcessor (bilinear, mean=std=0.5)."""
-    im = Image.open(path).convert("RGB")
+def load_image(path) -> torch.Tensor:
+    """Đọc ảnh (đường dẫn hoặc PIL.Image) -> tensor (3, 384, 384), chuẩn hoá giống SiglipImageProcessor
+    (bilinear, mean=std=0.5)."""
+    im = (path if isinstance(path, Image.Image) else Image.open(path)).convert("RGB")
     if im.size != (IMG_SIZE, IMG_SIZE):
         im = im.resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR)
     x = torch.from_numpy(np.asarray(im, dtype=np.uint8).copy()).permute(2, 0, 1).float() / 255.0
