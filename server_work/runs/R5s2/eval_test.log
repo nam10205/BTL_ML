@@ -1,0 +1,42 @@
+12-08 01:52:27 INFO VRAM cap: 22.0 GB (93% of 23.6 GB)
+12-08 01:52:28 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+12-08 01:52:28 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Fconfig.json=&etag=%22044a86ecf7cb32238f3fae4184e55d354787edec%22 "HTTP/1.1 200 OK"
+12-08 01:52:28 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+12-08 01:52:28 WARNING Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+12-08 01:52:28 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/tokenizer_config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Ftokenizer_config.json=&etag=%22417d038a63fa3de29cfde265caedae14d1a58d92%22 "HTTP/1.1 200 OK"
+12-08 01:52:28 INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-1.7B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+12-08 01:52:29 INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-1.7B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+12-08 01:52:29 INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-1.7B "HTTP/1.1 200 OK"
+12-08 01:52:30 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+12-08 01:52:30 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Fconfig.json=&etag=%22044a86ecf7cb32238f3fae4184e55d354787edec%22 "HTTP/1.1 200 OK"
+12-08 01:52:30 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+12-08 01:52:30 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Fconfig.json=&etag=%22044a86ecf7cb32238f3fae4184e55d354787edec%22 "HTTP/1.1 200 OK"
+12-08 01:52:30 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+12-08 01:52:30 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/generation_config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Fgeneration_config.json=&etag=%2220a8a9156fc8c3f25295ca067f61fdf120d517c5%22 "HTTP/1.1 200 OK"
+12-08 01:52:31 INFO Nạp 406 tensor từ /home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/work/runs/R5s2/best.pt (0 tham số trainable chưa có trong ckpt, giữ khởi tạo)
+12-08 01:52:34 INFO gate: {'fusion_gate': -0.03046862967312336}
+12-08 01:52:38 INFO 48/1171  (11.3 mẫu/s)
+12-08 01:52:44 INFO 96/1171  (9.1 mẫu/s)
+12-08 01:52:48 INFO 144/1171  (10.0 mẫu/s)
+12-08 01:52:53 INFO 192/1171  (10.1 mẫu/s)
+12-08 01:52:56 INFO 240/1171  (10.8 mẫu/s)
+12-08 01:52:58 INFO 288/1171  (11.7 mẫu/s)
+12-08 01:53:01 INFO 336/1171  (12.2 mẫu/s)
+12-08 01:53:04 INFO 384/1171  (12.5 mẫu/s)
+12-08 01:53:07 INFO 432/1171  (12.8 mẫu/s)
+12-08 01:53:10 INFO 480/1171  (13.1 mẫu/s)
+12-08 01:53:14 INFO 528/1171  (13.1 mẫu/s)
+12-08 01:53:20 INFO 576/1171  (12.4 mẫu/s)
+12-08 01:53:24 INFO 624/1171  (12.4 mẫu/s)
+12-08 01:53:27 INFO 672/1171  (12.7 mẫu/s)
+12-08 01:53:30 INFO 720/1171  (12.8 mẫu/s)
+12-08 01:53:34 INFO 768/1171  (12.6 mẫu/s)
+12-08 01:53:38 INFO 816/1171  (12.7 mẫu/s)
+12-08 01:53:42 INFO 864/1171  (12.7 mẫu/s)
+12-08 01:53:45 INFO 912/1171  (12.8 mẫu/s)
+12-08 01:53:48 INFO 960/1171  (12.9 mẫu/s)
+12-08 01:53:51 INFO 1008/1171  (13.0 mẫu/s)
+12-08 01:53:54 INFO 1056/1171  (13.2 mẫu/s)
+12-08 01:53:57 INFO 1104/1171  (13.2 mẫu/s)
+12-08 01:54:02 INFO 1152/1171  (13.1 mẫu/s)
+12-08 01:54:03 INFO 1171/1171  (13.1 mẫu/s)

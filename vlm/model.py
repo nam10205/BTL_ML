@@ -13,22 +13,28 @@ LORA_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", 
 class Fusion(nn.Module):
     """Trộn thông tin 2 ảnh trên 576 patch (trước bước gộp 2x2), cập nhật đối xứng, dùng chung trọng số:
         f1' = f1 + gate * F(f1, f2),   f2' = f2 + gate * F(f2, f1)
-    gate là 1 số, khởi tạo 0 -> lúc đầu model y hệt bản không có fusion.
+    gate là 1 số, mặc định khởi tạo 0 -> lúc đầu model y hệt bản không có fusion.
     Không zero-init lớp cuối của F: nếu cả gate lẫn F đều ra 0 thì gradient của cả hai bằng 0.
 
-    kind: "none" | "sub" (F = MLP(LN(x - y))) | "xattn" (x cross-attention sang y, rồi MLP)
+    kind: "none"
+          "sub"    F = MLP(LN(x - y))
+          "subcat" F = MLP(LN([x; x - y])): MLP thấy cả đặc trưng gốc, tự quyết khi nào hiệu có nghĩa
+          "xattn"  x cross-attention sang y, rồi MLP
     """
 
-    def __init__(self, kind: str, dim: int = 1152, heads: int = 16):
+    def __init__(self, kind: str, dim: int = 1152, heads: int = 16, gate_init: float = 0.0):
         super().__init__()
-        assert kind in ("none", "sub", "xattn"), kind
+        assert kind in ("none", "sub", "subcat", "xattn"), kind
         self.kind = kind
         if kind == "none":
             return
-        self.gate = nn.Parameter(torch.zeros(1))
+        self.gate = nn.Parameter(torch.full((1,), float(gate_init)))
         if kind == "sub":
             self.norm = nn.LayerNorm(dim)
             self.mlp = nn.Sequential(nn.Linear(dim, 2 * dim), nn.GELU(), nn.Linear(2 * dim, dim))
+        elif kind == "subcat":
+            self.norm = nn.LayerNorm(2 * dim)
+            self.mlp = nn.Sequential(nn.Linear(2 * dim, 2 * dim), nn.GELU(), nn.Linear(2 * dim, dim))
         else:
             self.norm_q, self.norm_kv, self.norm_mlp = nn.LayerNorm(dim), nn.LayerNorm(dim), nn.LayerNorm(dim)
             self.attn = nn.MultiheadAttention(dim, heads, batch_first=True)
@@ -37,6 +43,8 @@ class Fusion(nn.Module):
     def delta(self, x, y):
         if self.kind == "sub":
             return self.mlp(self.norm(x - y))
+        if self.kind == "subcat":
+            return self.mlp(self.norm(torch.cat([x, x - y], -1)))
         kv = self.norm_kv(y)
         a = self.attn(self.norm_q(x), kv, kv, need_weights=False)[0]
         return a + self.mlp(self.norm_mlp(a))
@@ -68,7 +76,7 @@ class Projector(nn.Module):
 
 class DiffVLM(nn.Module):
     def __init__(self, vision_name, llm_name, tok_ids, pe="mrope-i-reset", fusion="none", lora_r=0,
-                 dtype=torch.bfloat16, attn="sdpa"):
+                 dtype=torch.bfloat16, attn="sdpa", gate_init=0.0):
         super().__init__()
         from transformers import AutoModelForCausalLM, SiglipVisionModel
         self.tok_ids, self.dtype, self.pe = tok_ids, dtype, pe
@@ -83,7 +91,7 @@ class DiffVLM(nn.Module):
         self.lm.model.rotary_emb = rotary
 
         vdim, hdim = self.vision.config.hidden_size, self.lm.config.hidden_size
-        self.fusion = Fusion(fusion, vdim)
+        self.fusion = Fusion(fusion, vdim, gate_init=gate_init)
         self.projector = Projector(vdim, hdim)
         # embedding của <|vision_start|>, <|vision_end|> cho học riêng (Qwen3 text có thể chưa train 2 token này)
         emb = self.lm.get_input_embeddings().weight

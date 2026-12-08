@@ -1,0 +1,55 @@
+{
+  "all": {
+    "BLEU4": 29.89,
+    "ROUGE_L": 55.54,
+    "CIDEr": 203.4,
+    "METEOR": 27.28,
+    "nochange_recall": 93.94,
+    "nochange_false_alarm": 0.09,
+    "n_nochange": 66,
+    "n_change": 1105,
+    "n": 1171
+  },
+  "changed": {
+    "BLEU4": 29.83,
+    "ROUGE_L": 56.28,
+    "CIDEr": 200.09,
+    "METEOR": 27.42,
+    "n": 1105
+  },
+  "birds-to-words": {
+    "BLEU4": 29.28,
+    "ROUGE_L": 51.36,
+    "CIDEr": 51.56,
+    "METEOR": 27.5,
+    "n": 128
+  },
+  "clevr-change": {
+    "BLEU4": 27.05,
+    "ROUGE_L": 58.08,
+    "CIDEr": 197.66,
+    "METEOR": 30.85,
+    "n": 199
+  },
+  "magicbrush": {
+    "BLEU4": 42.78,
+    "ROUGE_L": 63.99,
+    "CIDEr": 239.74,
+    "METEOR": 33.96,
+    "n": 392
+  },
+  "no-change": {
+    "BLEU4": 30.62,
+    "ROUGE_L": 43.14,
+    "CIDEr": 216.27,
+    "METEOR": 24.57,
+    "n": 66
+  },
+  "spot-the-diff": {
+    "BLEU4": 23.71,
+    "ROUGE_L": 49.16,
+    "CIDEr": 161.17,
+    "METEOR": 22.52,
+    "n": 386
+  }
+}

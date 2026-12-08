@@ -81,7 +81,7 @@ def check_projector_order():
 
 
 def check_fusion():
-    for kind in ("sub", "xattn"):
+    for kind in ("sub", "subcat", "xattn"):
         f = Fusion(kind, 64, 4)
         a, b = torch.randn(3, 576, 64), torch.randn(3, 576, 64)
         o1, o2 = f(a, b)
@@ -92,6 +92,7 @@ def check_fusion():
         s1, s2 = f(b, a)
         o1, o2 = f(a, b)
         assert torch.allclose(s1, o2, atol=1e-5) and torch.allclose(s2, o1, atol=1e-5), "đổi chỗ 2 ảnh phải đối xứng"
+        assert abs(Fusion(kind, 64, 4, gate_init=0.1).gate.item() - 0.1) < 1e-6
         print(f"  [fusion] {kind}: gate=0 là identity, gate có grad, đối xứng 2 chiều; {sum(p.numel() for p in f.parameters())} tham số (dim 64)")
 
 
@@ -110,7 +111,7 @@ def check_1d_equals_qwen(v, l, tok, tok_ids):
 
 
 def check_model(v, l, tok, tok_ids, rows_ds):
-    for pe, fus in [("mrope-i-reset", "xattn"), ("1d", "sub"), ("mrope", "none"), ("mrope-i", "xattn")]:
+    for pe, fus in [("mrope-i-reset", "xattn"), ("1d", "sub"), ("1d", "subcat"), ("mrope", "none"), ("mrope-i", "xattn")]:
         m = DiffVLM(v, l, tok_ids, pe=pe, fusion=fus, lora_r=4, dtype=torch.float32)
         m.train()
         col = Collator(tok.pad_token_id, tok_ids, m.pe, "right")

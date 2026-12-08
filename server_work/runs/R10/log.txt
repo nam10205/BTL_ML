@@ -1,0 +1,159 @@
+12-07 23:15:52 INFO run R10 stage=sft cfg={'pe': '1d', 'fusion': 'subcat', 'init': 'A1', 'seed': 1, 'epochs': 2} args={'run': 'R10', 'epochs': 2, 'bs': 4, 'accum': 4, 'lr': 0.0001, 'lr_lora': 0.0001, 'lr_fusion': 0.0002, 'lora_r': 16, 'warmup': 0.03, 'max_vram_gb': 22.0, 'workers': 6, 'log_every': 20, 'save_every': 300, 'limit': None, 'max_steps': None, 'no_gc': True, 'resume': True, 'name': None, 'seed': 1, 'vision': '/home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/models/siglip2-so400m-vision', 'llm': 'Qwen/Qwen3-1.7B'}
+12-07 23:15:52 INFO VRAM cap: 22.0 GB (93% of 23.6 GB)
+12-07 23:15:53 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+12-07 23:15:53 WARNING Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+12-07 23:15:53 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Fconfig.json=&etag=%22044a86ecf7cb32238f3fae4184e55d354787edec%22 "HTTP/1.1 200 OK"
+12-07 23:15:54 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+12-07 23:15:54 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/tokenizer_config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Ftokenizer_config.json=&etag=%22417d038a63fa3de29cfde265caedae14d1a58d92%22 "HTTP/1.1 200 OK"
+12-07 23:15:54 INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-1.7B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+12-07 23:15:54 INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-1.7B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+12-07 23:15:55 INFO HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen3-1.7B "HTTP/1.1 200 OK"
+12-07 23:15:55 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+12-07 23:15:55 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Fconfig.json=&etag=%22044a86ecf7cb32238f3fae4184e55d354787edec%22 "HTTP/1.1 200 OK"
+12-07 23:15:55 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+12-07 23:15:55 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Fconfig.json=&etag=%22044a86ecf7cb32238f3fae4184e55d354787edec%22 "HTTP/1.1 200 OK"
+12-07 23:15:56 INFO HTTP Request: HEAD https://huggingface.co/Qwen/Qwen3-1.7B/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+12-07 23:15:56 INFO HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen3-1.7B/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/generation_config.json?%2FQwen%2FQwen3-1.7B%2Fresolve%2Fmain%2Fgeneration_config.json=&etag=%2220a8a9156fc8c3f25295ca067f61fdf120d517c5%22 "HTTP/1.1 200 OK"
+12-07 23:15:56 INFO Nạp 7 tensor từ /home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/work/runs/A1/final.pt (399 tham số trainable chưa có trong ckpt, giữ khởi tạo)
+12-07 23:16:00 INFO train 21097 mẫu, 5275 micro-batch/epoch, 2638 bước optimizer tổng (warmup 79)
+12-07 23:16:00 INFO param group projector     7 tensor   13641984 tham số  lr=1.0e-04 wd=0.00
+12-07 23:16:00 INFO param group lora        392 tensor   17432576 tham số  lr=1.0e-04 wd=0.00
+12-07 23:16:00 INFO param group fusion        6 tensor    7970688 tham số  lr=2.0e-04 wd=0.01
+12-07 23:16:00 INFO param group gate          1 tensor          1 tham số  lr=2.0e-04 wd=0.00
+12-07 23:16:01 INFO step 1/2638 ep 0 loss 3.7326 lr 2.53e-06 gn 4.43 mem 11.0GB fusion_gate=0.0000 | 0.0 phút, còn ~73 phút
+12-07 23:16:16 INFO step 20/2638 ep 0 loss 3.3255 lr 2.66e-05 gn 2.71 mem 11.5GB fusion_gate=0.0005 | 0.3 phút, còn ~36 phút
+12-07 23:16:32 INFO step 40/2638 ep 0 loss 2.2681 lr 5.19e-05 gn 1.22 mem 12.1GB fusion_gate=0.0020 | 0.5 phút, còn ~35 phút
+12-07 23:16:48 INFO step 60/2638 ep 0 loss 1.7545 lr 7.72e-05 gn 1.35 mem 12.1GB fusion_gate=0.0045 | 0.8 phút, còn ~35 phút
+12-07 23:17:04 INFO step 80/2638 ep 0 loss 1.4937 lr 1.00e-04 gn 1.65 mem 12.1GB fusion_gate=0.0067 | 1.1 phút, còn ~34 phút
+12-07 23:17:20 INFO step 100/2638 ep 0 loss 1.3603 lr 1.00e-04 gn 1.40 mem 12.2GB fusion_gate=0.0082 | 1.3 phút, còn ~34 phút
+12-07 23:17:35 INFO step 120/2638 ep 0 loss 1.2829 lr 9.99e-05 gn 1.17 mem 12.2GB fusion_gate=0.0100 | 1.6 phút, còn ~34 phút
+12-07 23:17:51 INFO step 140/2638 ep 0 loss 1.2262 lr 9.99e-05 gn 1.67 mem 12.2GB fusion_gate=0.0129 | 1.9 phút, còn ~33 phút
+12-07 23:18:07 INFO step 160/2638 ep 0 loss 1.1858 lr 9.98e-05 gn 1.52 mem 12.2GB fusion_gate=0.0147 | 2.1 phút, còn ~33 phút
+12-07 23:18:23 INFO step 180/2638 ep 0 loss 1.1243 lr 9.96e-05 gn 1.65 mem 12.2GB fusion_gate=0.0165 | 2.4 phút, còn ~33 phút
+12-07 23:18:39 INFO step 200/2638 ep 0 loss 1.1570 lr 9.94e-05 gn 1.72 mem 12.2GB fusion_gate=0.0182 | 2.7 phút, còn ~32 phút
+12-07 23:18:55 INFO step 220/2638 ep 0 loss 1.1692 lr 9.93e-05 gn 1.52 mem 12.2GB fusion_gate=0.0191 | 2.9 phút, còn ~32 phút
+12-07 23:19:10 INFO step 240/2638 ep 0 loss 1.1177 lr 9.90e-05 gn 1.62 mem 12.2GB fusion_gate=0.0191 | 3.2 phút, còn ~32 phút
+12-07 23:19:26 INFO step 260/2638 ep 0 loss 1.1405 lr 9.88e-05 gn 1.65 mem 12.2GB fusion_gate=0.0196 | 3.4 phút, còn ~32 phút
+12-07 23:19:42 INFO step 280/2638 ep 0 loss 1.1279 lr 9.85e-05 gn 1.81 mem 12.2GB fusion_gate=0.0211 | 3.7 phút, còn ~31 phút
+12-07 23:19:58 INFO step 300/2638 ep 0 loss 1.0992 lr 9.82e-05 gn 1.50 mem 12.2GB fusion_gate=0.0214 | 4.0 phút, còn ~31 phút
+12-07 23:20:14 INFO step 320/2638 ep 0 loss 1.1023 lr 9.78e-05 gn 1.54 mem 12.2GB fusion_gate=0.0223 | 4.2 phút, còn ~31 phút
+12-07 23:20:30 INFO step 340/2638 ep 0 loss 1.1363 lr 9.75e-05 gn 1.28 mem 12.2GB fusion_gate=0.0224 | 4.5 phút, còn ~30 phút
+12-07 23:20:46 INFO step 360/2638 ep 0 loss 1.0722 lr 9.71e-05 gn 1.42 mem 12.2GB fusion_gate=0.0222 | 4.8 phút, còn ~30 phút
+12-07 23:21:02 INFO step 380/2638 ep 0 loss 1.1229 lr 9.66e-05 gn 2.27 mem 12.2GB fusion_gate=0.0217 | 5.0 phút, còn ~30 phút
+12-07 23:21:18 INFO step 400/2638 ep 0 loss 1.0755 lr 9.62e-05 gn 1.41 mem 12.2GB fusion_gate=0.0223 | 5.3 phút, còn ~30 phút
+12-07 23:21:34 INFO step 420/2638 ep 0 loss 1.1001 lr 9.57e-05 gn 1.14 mem 12.2GB fusion_gate=0.0223 | 5.6 phút, còn ~29 phút
+12-07 23:21:50 INFO step 440/2638 ep 0 loss 1.0787 lr 9.52e-05 gn 1.48 mem 12.2GB fusion_gate=0.0223 | 5.8 phút, còn ~29 phút
+12-07 23:22:06 INFO step 460/2638 ep 0 loss 0.9935 lr 9.46e-05 gn 2.29 mem 12.2GB fusion_gate=0.0218 | 6.1 phút, còn ~29 phút
+12-07 23:22:21 INFO step 480/2638 ep 0 loss 1.0795 lr 9.41e-05 gn 2.00 mem 12.2GB fusion_gate=0.0221 | 6.4 phút, còn ~29 phút
+12-07 23:22:37 INFO step 500/2638 ep 0 loss 1.0270 lr 9.35e-05 gn 1.60 mem 12.2GB fusion_gate=0.0220 | 6.6 phút, còn ~28 phút
+12-07 23:22:53 INFO step 520/2638 ep 0 loss 1.0587 lr 9.28e-05 gn 1.51 mem 12.3GB fusion_gate=0.0223 | 6.9 phút, còn ~28 phút
+12-07 23:23:09 INFO step 540/2638 ep 0 loss 1.0427 lr 9.22e-05 gn 2.06 mem 12.3GB fusion_gate=0.0231 | 7.2 phút, còn ~28 phút
+12-07 23:23:25 INFO step 560/2638 ep 0 loss 1.0572 lr 9.15e-05 gn 1.33 mem 12.3GB fusion_gate=0.0224 | 7.4 phút, còn ~28 phút
+12-07 23:23:40 INFO step 580/2638 ep 0 loss 1.0002 lr 9.08e-05 gn 1.22 mem 12.3GB fusion_gate=0.0225 | 7.7 phút, còn ~27 phút
+12-07 23:23:56 INFO step 600/2638 ep 0 loss 1.0161 lr 9.01e-05 gn 3.21 mem 12.3GB fusion_gate=0.0223 | 7.9 phút, còn ~27 phút
+12-07 23:24:16 INFO step 620/2638 ep 0 loss 1.0256 lr 8.94e-05 gn 1.39 mem 12.3GB fusion_gate=0.0228 | 8.3 phút, còn ~27 phút
+12-07 23:24:32 INFO step 640/2638 ep 0 loss 1.0067 lr 8.86e-05 gn 2.32 mem 12.3GB fusion_gate=0.0232 | 8.5 phút, còn ~27 phút
+12-07 23:24:48 INFO step 660/2638 ep 0 loss 1.0161 lr 8.78e-05 gn 1.37 mem 12.3GB fusion_gate=0.0231 | 8.8 phút, còn ~26 phút
+12-07 23:25:04 INFO step 680/2638 ep 0 loss 1.0109 lr 8.70e-05 gn 1.41 mem 12.3GB fusion_gate=0.0227 | 9.1 phút, còn ~26 phút
+12-07 23:25:20 INFO step 700/2638 ep 0 loss 0.9803 lr 8.62e-05 gn 1.40 mem 12.3GB fusion_gate=0.0228 | 9.3 phút, còn ~26 phút
+12-07 23:25:35 INFO step 720/2638 ep 0 loss 0.9419 lr 8.53e-05 gn 2.02 mem 12.3GB fusion_gate=0.0235 | 9.6 phút, còn ~26 phút
+12-07 23:25:51 INFO step 740/2638 ep 0 loss 1.0896 lr 8.44e-05 gn 1.43 mem 12.3GB fusion_gate=0.0243 | 9.9 phút, còn ~25 phút
+12-07 23:26:07 INFO step 760/2638 ep 0 loss 1.0306 lr 8.35e-05 gn 1.23 mem 12.3GB fusion_gate=0.0245 | 10.1 phút, còn ~25 phút
+12-07 23:26:23 INFO step 780/2638 ep 0 loss 1.0182 lr 8.26e-05 gn 1.20 mem 12.3GB fusion_gate=0.0244 | 10.4 phút, còn ~25 phút
+12-07 23:26:39 INFO step 800/2638 ep 0 loss 0.9756 lr 8.17e-05 gn 1.63 mem 12.3GB fusion_gate=0.0238 | 10.7 phút, còn ~24 phút
+12-07 23:26:55 INFO step 820/2638 ep 0 loss 0.9748 lr 8.07e-05 gn 1.25 mem 12.3GB fusion_gate=0.0236 | 10.9 phút, còn ~24 phút
+12-07 23:27:10 INFO step 840/2638 ep 0 loss 0.9737 lr 7.97e-05 gn 1.28 mem 12.3GB fusion_gate=0.0241 | 11.2 phút, còn ~24 phút
+12-07 23:27:26 INFO step 860/2638 ep 0 loss 1.0233 lr 7.87e-05 gn 1.29 mem 12.3GB fusion_gate=0.0230 | 11.4 phút, còn ~24 phút
+12-07 23:27:42 INFO step 880/2638 ep 0 loss 1.0621 lr 7.77e-05 gn 1.07 mem 12.3GB fusion_gate=0.0233 | 11.7 phút, còn ~23 phút
+12-07 23:27:58 INFO step 900/2638 ep 0 loss 0.9943 lr 7.67e-05 gn 1.38 mem 12.3GB fusion_gate=0.0232 | 12.0 phút, còn ~23 phút
+12-07 23:28:19 INFO step 920/2638 ep 0 loss 1.0314 lr 7.56e-05 gn 1.19 mem 12.3GB fusion_gate=0.0239 | 12.3 phút, còn ~23 phút
+12-07 23:28:35 INFO step 940/2638 ep 0 loss 0.9964 lr 7.46e-05 gn 1.33 mem 12.3GB fusion_gate=0.0241 | 12.6 phút, còn ~23 phút
+12-07 23:28:51 INFO step 960/2638 ep 0 loss 1.0028 lr 7.35e-05 gn 1.57 mem 12.3GB fusion_gate=0.0242 | 12.9 phút, còn ~22 phút
+12-07 23:29:07 INFO step 980/2638 ep 0 loss 0.9627 lr 7.24e-05 gn 1.70 mem 12.3GB fusion_gate=0.0247 | 13.1 phút, còn ~22 phút
+12-07 23:29:23 INFO step 1000/2638 ep 0 loss 0.9543 lr 7.13e-05 gn 1.42 mem 12.3GB fusion_gate=0.0240 | 13.4 phút, còn ~22 phút
+12-07 23:29:38 INFO step 1020/2638 ep 0 loss 0.9202 lr 7.02e-05 gn 1.50 mem 12.3GB fusion_gate=0.0243 | 13.6 phút, còn ~22 phút
+12-07 23:29:54 INFO step 1040/2638 ep 0 loss 0.9388 lr 6.91e-05 gn 1.33 mem 12.3GB fusion_gate=0.0244 | 13.9 phút, còn ~21 phút
+12-07 23:30:10 INFO step 1060/2638 ep 0 loss 0.9106 lr 6.79e-05 gn 1.52 mem 12.3GB fusion_gate=0.0241 | 14.2 phút, còn ~21 phút
+12-07 23:30:26 INFO step 1080/2638 ep 0 loss 0.9257 lr 6.68e-05 gn 1.10 mem 12.3GB fusion_gate=0.0244 | 14.4 phút, còn ~21 phút
+12-07 23:30:41 INFO step 1100/2638 ep 0 loss 1.0094 lr 6.56e-05 gn 1.35 mem 12.3GB fusion_gate=0.0245 | 14.7 phút, còn ~21 phút
+12-07 23:30:57 INFO step 1120/2638 ep 0 loss 0.9745 lr 6.44e-05 gn 1.27 mem 12.3GB fusion_gate=0.0247 | 15.0 phút, còn ~20 phút
+12-07 23:31:13 INFO step 1140/2638 ep 0 loss 0.9987 lr 6.33e-05 gn 1.73 mem 12.3GB fusion_gate=0.0251 | 15.2 phút, còn ~20 phút
+12-07 23:31:29 INFO step 1160/2638 ep 0 loss 0.9100 lr 6.21e-05 gn 1.37 mem 12.3GB fusion_gate=0.0247 | 15.5 phút, còn ~20 phút
+12-07 23:31:45 INFO step 1180/2638 ep 0 loss 0.9808 lr 6.09e-05 gn 1.25 mem 12.3GB fusion_gate=0.0246 | 15.8 phút, còn ~19 phút
+12-07 23:32:00 INFO step 1200/2638 ep 0 loss 0.9550 lr 5.97e-05 gn 1.43 mem 12.3GB fusion_gate=0.0246 | 16.0 phút, còn ~19 phút
+12-07 23:32:21 INFO step 1220/2638 ep 0 loss 0.9797 lr 5.85e-05 gn 1.49 mem 12.3GB fusion_gate=0.0248 | 16.4 phút, còn ~19 phút
+12-07 23:32:36 INFO step 1240/2638 ep 0 loss 0.9090 lr 5.72e-05 gn 1.58 mem 12.3GB fusion_gate=0.0253 | 16.6 phút, còn ~19 phút
+12-07 23:32:52 INFO step 1260/2638 ep 0 loss 1.0158 lr 5.60e-05 gn 1.21 mem 12.3GB fusion_gate=0.0248 | 16.9 phút, còn ~18 phút
+12-07 23:33:08 INFO step 1280/2638 ep 0 loss 0.9352 lr 5.48e-05 gn 1.25 mem 12.3GB fusion_gate=0.0254 | 17.1 phút, còn ~18 phút
+12-07 23:33:24 INFO step 1300/2638 ep 0 loss 0.9580 lr 5.36e-05 gn 1.58 mem 12.3GB fusion_gate=0.0258 | 17.4 phút, còn ~18 phút
+12-07 23:34:12 INFO epoch 1 val_loss 1.0074 {'fusion_gate': 0.025667231529951096}
+12-07 23:34:12 INFO best.pt <- epoch 1
+12-07 23:34:17 INFO step 1320/2638 ep 1 loss 0.9235 lr 5.24e-05 gn 1.16 mem 12.3GB fusion_gate=0.0257 | 18.3 phút, còn ~18 phút
+12-07 23:34:33 INFO step 1340/2638 ep 1 loss 0.8584 lr 5.11e-05 gn 1.14 mem 12.3GB fusion_gate=0.0253 | 18.6 phút, còn ~18 phút
+12-07 23:34:49 INFO step 1360/2638 ep 1 loss 0.8737 lr 4.99e-05 gn 1.19 mem 12.3GB fusion_gate=0.0255 | 18.8 phút, còn ~18 phút
+12-07 23:35:04 INFO step 1380/2638 ep 1 loss 0.8965 lr 4.87e-05 gn 1.36 mem 12.3GB fusion_gate=0.0256 | 19.1 phút, còn ~17 phút
+12-07 23:35:20 INFO step 1400/2638 ep 1 loss 0.8912 lr 4.75e-05 gn 1.50 mem 12.3GB fusion_gate=0.0257 | 19.3 phút, còn ~17 phút
+12-07 23:35:36 INFO step 1420/2638 ep 1 loss 0.8231 lr 4.62e-05 gn 1.23 mem 12.3GB fusion_gate=0.0259 | 19.6 phút, còn ~17 phút
+12-07 23:35:52 INFO step 1440/2638 ep 1 loss 0.8476 lr 4.50e-05 gn 1.38 mem 12.3GB fusion_gate=0.0257 | 19.9 phút, còn ~17 phút
+12-07 23:36:08 INFO step 1460/2638 ep 1 loss 0.8334 lr 4.38e-05 gn 1.47 mem 12.3GB fusion_gate=0.0256 | 20.1 phút, còn ~16 phút
+12-07 23:36:24 INFO step 1480/2638 ep 1 loss 0.8841 lr 4.26e-05 gn 1.38 mem 12.3GB fusion_gate=0.0259 | 20.4 phút, còn ~16 phút
+12-07 23:36:39 INFO step 1500/2638 ep 1 loss 0.8250 lr 4.14e-05 gn 1.55 mem 12.3GB fusion_gate=0.0257 | 20.7 phút, còn ~16 phút
+12-07 23:38:58 INFO step 1520/2638 ep 1 loss 0.8502 lr 4.02e-05 gn 1.71 mem 12.3GB fusion_gate=0.0257 | 23.0 phút, còn ~17 phút
+12-07 23:39:58 INFO step 1540/2638 ep 1 loss 0.8588 lr 3.90e-05 gn 1.09 mem 12.3GB fusion_gate=0.0255 | 24.0 phút, còn ~17 phút
+12-07 23:40:14 INFO step 1560/2638 ep 1 loss 0.8817 lr 3.78e-05 gn 1.63 mem 12.3GB fusion_gate=0.0256 | 24.2 phút, còn ~17 phút
+12-07 23:40:29 INFO step 1580/2638 ep 1 loss 0.8347 lr 3.66e-05 gn 1.59 mem 12.3GB fusion_gate=0.0257 | 24.5 phút, còn ~16 phút
+12-07 23:40:45 INFO step 1600/2638 ep 1 loss 0.8834 lr 3.54e-05 gn 1.24 mem 12.3GB fusion_gate=0.0260 | 24.8 phút, còn ~16 phút
+12-07 23:41:01 INFO step 1620/2638 ep 1 loss 0.8630 lr 3.42e-05 gn 1.27 mem 12.3GB fusion_gate=0.0259 | 25.0 phút, còn ~16 phút
+12-07 23:41:17 INFO step 1640/2638 ep 1 loss 0.8789 lr 3.31e-05 gn 1.45 mem 12.3GB fusion_gate=0.0259 | 25.3 phút, còn ~15 phút
+12-07 23:41:33 INFO step 1660/2638 ep 1 loss 0.8287 lr 3.19e-05 gn 1.31 mem 12.3GB fusion_gate=0.0258 | 25.6 phút, còn ~15 phút
+12-07 23:41:49 INFO step 1680/2638 ep 1 loss 0.8766 lr 3.08e-05 gn 1.23 mem 12.3GB fusion_gate=0.0260 | 25.8 phút, còn ~15 phút
+12-07 23:42:05 INFO step 1700/2638 ep 1 loss 0.8684 lr 2.96e-05 gn 1.24 mem 12.3GB fusion_gate=0.0260 | 26.1 phút, còn ~14 phút
+12-07 23:42:20 INFO step 1720/2638 ep 1 loss 0.8222 lr 2.85e-05 gn 1.67 mem 12.3GB fusion_gate=0.0260 | 26.3 phút, còn ~14 phút
+12-07 23:42:36 INFO step 1740/2638 ep 1 loss 0.8441 lr 2.74e-05 gn 1.49 mem 12.3GB fusion_gate=0.0262 | 26.6 phút, còn ~14 phút
+12-07 23:42:52 INFO step 1760/2638 ep 1 loss 0.8590 lr 2.63e-05 gn 1.07 mem 12.3GB fusion_gate=0.0259 | 26.9 phút, còn ~13 phút
+12-07 23:43:08 INFO step 1780/2638 ep 1 loss 0.8320 lr 2.53e-05 gn 1.53 mem 12.3GB fusion_gate=0.0258 | 27.1 phút, còn ~13 phút
+12-07 23:43:24 INFO step 1800/2638 ep 1 loss 0.8368 lr 2.42e-05 gn 1.49 mem 12.3GB fusion_gate=0.0260 | 27.4 phút, còn ~13 phút
+12-07 23:43:44 INFO step 1820/2638 ep 1 loss 0.8551 lr 2.32e-05 gn 1.43 mem 12.3GB fusion_gate=0.0261 | 27.7 phút, còn ~12 phút
+12-07 23:44:00 INFO step 1840/2638 ep 1 loss 0.8227 lr 2.21e-05 gn 1.75 mem 12.3GB fusion_gate=0.0264 | 28.0 phút, còn ~12 phút
+12-07 23:44:15 INFO step 1860/2638 ep 1 loss 0.8226 lr 2.11e-05 gn 1.44 mem 12.3GB fusion_gate=0.0264 | 28.3 phút, còn ~12 phút
+12-07 23:44:31 INFO step 1880/2638 ep 1 loss 0.8829 lr 2.01e-05 gn 1.56 mem 12.3GB fusion_gate=0.0265 | 28.5 phút, còn ~12 phút
+12-07 23:44:47 INFO step 1900/2638 ep 1 loss 0.8391 lr 1.92e-05 gn 1.46 mem 12.3GB fusion_gate=0.0263 | 28.8 phút, còn ~11 phút
+12-07 23:45:03 INFO step 1920/2638 ep 1 loss 0.8344 lr 1.82e-05 gn 1.36 mem 12.3GB fusion_gate=0.0264 | 29.1 phút, còn ~11 phút
+12-07 23:45:19 INFO step 1940/2638 ep 1 loss 0.8252 lr 1.73e-05 gn 1.57 mem 12.3GB fusion_gate=0.0264 | 29.3 phút, còn ~11 phút
+12-07 23:45:35 INFO step 1960/2638 ep 1 loss 0.8960 lr 1.63e-05 gn 1.39 mem 12.3GB fusion_gate=0.0265 | 29.6 phút, còn ~10 phút
+12-07 23:45:51 INFO step 1980/2638 ep 1 loss 0.8942 lr 1.54e-05 gn 1.73 mem 12.3GB fusion_gate=0.0266 | 29.9 phút, còn ~10 phút
+12-07 23:46:07 INFO step 2000/2638 ep 1 loss 0.8162 lr 1.46e-05 gn 1.31 mem 12.3GB fusion_gate=0.0264 | 30.1 phút, còn ~10 phút
+12-07 23:46:22 INFO step 2020/2638 ep 1 loss 0.8843 lr 1.37e-05 gn 1.62 mem 12.3GB fusion_gate=0.0262 | 30.4 phút, còn ~9 phút
+12-07 23:46:38 INFO step 2040/2638 ep 1 loss 0.8329 lr 1.29e-05 gn 1.59 mem 12.3GB fusion_gate=0.0262 | 30.6 phút, còn ~9 phút
+12-07 23:46:54 INFO step 2060/2638 ep 1 loss 0.8978 lr 1.21e-05 gn 1.47 mem 12.3GB fusion_gate=0.0264 | 30.9 phút, còn ~9 phút
+12-07 23:47:10 INFO step 2080/2638 ep 1 loss 0.8216 lr 1.13e-05 gn 1.47 mem 12.3GB fusion_gate=0.0265 | 31.2 phút, còn ~8 phút
+12-07 23:47:26 INFO step 2100/2638 ep 1 loss 0.8773 lr 1.05e-05 gn 1.53 mem 12.3GB fusion_gate=0.0264 | 31.4 phút, còn ~8 phút
+12-07 23:47:47 INFO step 2120/2638 ep 1 loss 0.9044 lr 9.77e-06 gn 1.47 mem 12.3GB fusion_gate=0.0264 | 31.8 phút, còn ~8 phút
+12-07 23:48:02 INFO step 2140/2638 ep 1 loss 0.7749 lr 9.06e-06 gn 1.99 mem 12.3GB fusion_gate=0.0265 | 32.0 phút, còn ~7 phút
+12-07 23:48:18 INFO step 2160/2638 ep 1 loss 0.8941 lr 8.36e-06 gn 1.46 mem 12.3GB fusion_gate=0.0265 | 32.3 phút, còn ~7 phút
+12-07 23:48:34 INFO step 2180/2638 ep 1 loss 0.8107 lr 7.70e-06 gn 1.73 mem 12.3GB fusion_gate=0.0264 | 32.6 phút, còn ~7 phút
+12-07 23:48:50 INFO step 2200/2638 ep 1 loss 0.8586 lr 7.06e-06 gn 1.63 mem 12.3GB fusion_gate=0.0264 | 32.8 phút, còn ~7 phút
+12-07 23:49:06 INFO step 2220/2638 ep 1 loss 0.9091 lr 6.44e-06 gn 1.40 mem 12.3GB fusion_gate=0.0264 | 33.1 phút, còn ~6 phút
+12-07 23:49:22 INFO step 2240/2638 ep 1 loss 0.8416 lr 5.85e-06 gn 1.75 mem 12.3GB fusion_gate=0.0265 | 33.4 phút, còn ~6 phút
+12-07 23:49:38 INFO step 2260/2638 ep 1 loss 0.8307 lr 5.29e-06 gn 1.58 mem 12.3GB fusion_gate=0.0265 | 33.6 phút, còn ~6 phút
+12-07 23:49:54 INFO step 2280/2638 ep 1 loss 0.8565 lr 4.75e-06 gn 1.50 mem 12.3GB fusion_gate=0.0265 | 33.9 phút, còn ~5 phút
+12-07 23:50:09 INFO step 2300/2638 ep 1 loss 0.7931 lr 4.24e-06 gn 1.83 mem 12.3GB fusion_gate=0.0265 | 34.2 phút, còn ~5 phút
+12-07 23:50:25 INFO step 2320/2638 ep 1 loss 0.8641 lr 3.76e-06 gn 1.54 mem 12.3GB fusion_gate=0.0266 | 34.4 phút, còn ~5 phút
+12-07 23:50:41 INFO step 2340/2638 ep 1 loss 0.8436 lr 3.31e-06 gn 1.61 mem 12.3GB fusion_gate=0.0265 | 34.7 phút, còn ~4 phút
+12-07 23:50:57 INFO step 2360/2638 ep 1 loss 0.7910 lr 2.88e-06 gn 1.84 mem 12.3GB fusion_gate=0.0266 | 35.0 phút, còn ~4 phút
+12-07 23:51:13 INFO step 2380/2638 ep 1 loss 0.8116 lr 2.49e-06 gn 1.40 mem 12.3GB fusion_gate=0.0266 | 35.2 phút, còn ~4 phút
+12-07 23:51:29 INFO step 2400/2638 ep 1 loss 0.8212 lr 2.12e-06 gn 1.89 mem 12.3GB fusion_gate=0.0266 | 35.5 phút, còn ~4 phút
+12-07 23:51:49 INFO step 2420/2638 ep 1 loss 0.9178 lr 1.78e-06 gn 1.41 mem 12.3GB fusion_gate=0.0266 | 35.8 phút, còn ~3 phút
+12-07 23:52:05 INFO step 2440/2638 ep 1 loss 0.8775 lr 1.47e-06 gn 1.20 mem 12.3GB fusion_gate=0.0266 | 36.1 phút, còn ~3 phút
+12-07 23:52:21 INFO step 2460/2638 ep 1 loss 0.8359 lr 1.19e-06 gn 1.77 mem 12.3GB fusion_gate=0.0266 | 36.4 phút, còn ~3 phút
+12-07 23:52:37 INFO step 2480/2638 ep 1 loss 0.8418 lr 9.38e-07 gn 1.80 mem 12.3GB fusion_gate=0.0266 | 36.6 phút, còn ~2 phút
+12-07 23:52:53 INFO step 2500/2638 ep 1 loss 0.7836 lr 7.16e-07 gn 1.67 mem 12.3GB fusion_gate=0.0266 | 36.9 phút, còn ~2 phút
+12-07 23:53:08 INFO step 2520/2638 ep 1 loss 0.8048 lr 5.24e-07 gn 1.60 mem 12.3GB fusion_gate=0.0266 | 37.1 phút, còn ~2 phút
+12-07 23:53:24 INFO step 2540/2638 ep 1 loss 0.8552 lr 3.61e-07 gn 1.46 mem 12.4GB fusion_gate=0.0266 | 37.4 phút, còn ~1 phút
+12-07 23:53:40 INFO step 2560/2638 ep 1 loss 0.8340 lr 2.29e-07 gn 1.65 mem 12.4GB fusion_gate=0.0266 | 37.7 phút, còn ~1 phút
+12-07 23:53:56 INFO step 2580/2638 ep 1 loss 0.8149 lr 1.27e-07 gn 1.85 mem 12.4GB fusion_gate=0.0266 | 37.9 phút, còn ~1 phút
+12-07 23:54:12 INFO step 2600/2638 ep 1 loss 0.8027 lr 5.44e-08 gn 1.68 mem 12.4GB fusion_gate=0.0266 | 38.2 phút, còn ~1 phút
+12-07 23:54:28 INFO step 2620/2638 ep 1 loss 0.8334 lr 1.22e-08 gn 1.72 mem 12.4GB fusion_gate=0.0266 | 38.5 phút, còn ~0 phút
+12-07 23:55:15 INFO epoch 2 val_loss 0.9822 {'fusion_gate': 0.026596058160066605}
+12-07 23:55:16 INFO best.pt <- epoch 2
+12-07 23:55:21 INFO xong R10 sau 39.4 phút

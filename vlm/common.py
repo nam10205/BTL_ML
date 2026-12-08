@@ -50,7 +50,20 @@ SFT_RUNS = {
     "R5": dict(pe="mrope-i-reset", fusion="sub",   init="A2"),
     "R6": dict(pe="mrope-i",       fusion="xattn", init="A2"),
     "R7": dict(pe="mrope",         fusion="xattn", init="A2"),
+    # ---- vòng 2 (xem HUONG_DAN.md mục "Vòng 2")
+    # R8: 1D + phép trừ, cùng quy trình với R1-R6 (3 epoch, seed 42) để so thẳng với R1 và R5
+    "R8":  dict(pe="1d",           fusion="sub",    init="A1"),
+    # R9, R10 theo quy trình mới (2 epoch, seed 1), so với R1s1 và R8s1
+    "R9":  dict(pe="1d",           fusion="xattn",  init="A1", gate_init=0.1, seed=1, epochs=2),
+    "R10": dict(pe="1d",           fusion="subcat", init="A1", seed=1, epochs=2),
 }
+# lặp lại seed: R1s1, R1s2, R2s1, ... (2 epoch)
+for _b in ("R1", "R2", "R5", "R8"):
+    for _s in (1, 2):
+        SFT_RUNS[f"{_b}s{_s}"] = dict(SFT_RUNS[_b], seed=_s, epochs=2, base=_b)
+
+# thứ tự chạy vòng 2: quan trọng trước, để dừng giữa chừng vẫn có kết quả dùng được
+ROUND2 = ["R8", "R1s1", "R5s1", "R2s1", "R8s1", "R10", "R9", "R1s2", "R5s2", "R2s2", "R8s2"]
 
 
 # ---------------------------------------------------------------- ảnh

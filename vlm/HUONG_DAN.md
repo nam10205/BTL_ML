@@ -9,9 +9,9 @@ GPU: RTX 4090 dùng chung, mỗi tiến trình bị khóa trần **16 GB** (`MAX
 |---|---|
 | `config.sh` | Đường dẫn (chỉ cần sửa `ROOT`), trần VRAM |
 | `setup_env.sh` | Tạo venv trong `$ROOT/venv`, cài torch đúng bản CUDA và thư viện |
-| `common.py` | Tên model, cấu hình PE và các run (A1, A2, R1–R7), hàm đọc ảnh |
+| `common.py` | Tên model, cấu hình PE và các run (A1, A2, R1–R10 và các run lặp seed), hàm đọc ảnh |
 | `data.py` | Dựng chuỗi token (mỗi ảnh = `<vision_start>` + 144 `<image_pad>` + `<vision_end>`), gom batch, tính position ID 3D, regex chấm no-change |
-| `model.py` | Fusion (`none`/`sub`/`xattn`), Projector, ghép model, hàm sinh câu |
+| `model.py` | Fusion (`none`/`sub`/`subcat`/`xattn`), Projector, ghép model, hàm sinh câu |
 | `train.py` | Train 1 run (alignment hoặc SFT), lưu checkpoint, `--resume` |
 | `eval.py` | Sinh câu trên test và chấm điểm |
 | `metrics.py` | BLEU-4, METEOR (nếu có Java), ROUGE-L, CIDEr theo từng nguồn, tỉ lệ no-change |
@@ -20,6 +20,8 @@ GPU: RTX 4090 dùng chung, mỗi tiến trình bị khóa trần **16 GB** (`MAX
 | `scripts/prep_llava.py` | Lấy 100K ảnh LLaVA-Pretrain cho alignment, tải từng ảnh chứ không tải cả zip 27 GB |
 | `scripts/eval_qwen3vl.py` | Q0: Qwen3-VL-2B zero-shot |
 | `scripts/summarize.py` | Gom kết quả các run thành bảng `results_test.md` |
+| `scripts/bootstrap_cider.py` | Khoảng tin cậy CIDEr và so sánh cặp run (paired bootstrap), `--changed` để bỏ cặp no-change |
+| `scripts/gate_norm.py` | Đo ‖gate·F‖ / ‖f‖: fusion thực sự làm đổi đặc trưng ảnh bao nhiêu |
 | `go.sh` | Chạy 1 mạch: cài môi trường, tải data, chạy thử, rồi mọi run |
 | `run_all.sh` | Chạy lần lượt mọi run, tự bỏ qua phần đã xong, tự resume |
 | `tests/smoke_test.py` | Kiểm tra logic bằng model tí hon (PE, fusion, padding, sinh câu) |
@@ -226,3 +228,83 @@ $ROOT/work/
 | Tải model từ HF bị chặn hoặc chậm | `export HF_ENDPOINT=https://hf-mirror.com` trước khi chạy |
 | Không có METEOR trong bảng | Server thiếu Java, các metric khác vẫn đủ |
 | Bảng dài `text_model.... UNEXPECTED` khi nạp SigLIP2 | Bình thường: checkpoint có cả phần text, ta chỉ lấy phần ảnh |
+
+## 11. Vòng 2
+
+Vòng 2 kiểm tra lại các kết luận của vòng 1 (xem `PHAN_TICH_KET_QUA.md`) và thử các hướng đã đề xuất. Các run khởi tạo từ `A1/final.pt` và `A2/final.pt` có sẵn, không chạy alignment lại.
+
+| Run | PE | Fusion | Seed, epoch | Trả lời câu hỏi gì | So với |
+|---|---|---|---|---|---|
+| R8 | 1D | sub | 42, 3 | 1D kết hợp phép trừ có tốt hơn cả R1 lẫn R5 không | R1, R5 |
+| R1s1, R1s2 | 1D | không | 1 và 2, 2 | Lặp seed. Kết luận "MRoPE không giúp" có giữ được không | R2s1, R2s2 |
+| R2s1, R2s2 | MRoPE-I reset | không | 1 và 2, 2 | như trên | R1s1, R1s2 |
+| R5s1, R5s2 | MRoPE-I reset | sub | 1 và 2, 2 | Lặp seed. Kết luận "phép trừ có ích" có giữ được không | R2s1, R2s2 |
+| R8s1, R8s2 | 1D | sub | 1 và 2, 2 | Lặp seed cho R8 | R1s1, R1s2 |
+| R10 | 1D | subcat: F = MLP(LN([f₁; f₁−f₂])) | 1, 2 | MLP thấy cả đặc trưng gốc thì có đỡ hại birds-to-words không | R8s1 |
+| R9 | 1D | xattn, gate khởi tạo 0.1 | 1, 2 | xattn có được dùng không nếu gate không bắt đầu từ 0 | R1s1, R3 |
+
+Các run mới đều train 2 epoch, vì ở vòng 1 mọi run đều có val loss thấp nhất ở epoch 2. Riêng R8 giữ 3 epoch, seed 42 để so thẳng được với R1 đến R6. Thứ tự chạy theo danh sách `ROUND2` trong `common.py`. Run quan trọng chạy trước, nên dừng giữa chừng vẫn có kết quả dùng được.
+
+Chạy xong các run, script tự làm thêm hai việc:
+- `scripts/gate_norm.py` đo r = ‖gate·F‖ / ‖f‖ trên 256 mẫu val, cho R3, R4, R5, R6, R8, R9, R10. Ra `$WORK_DIR/gate_norm.md`. Con số này cho biết fusion thực sự làm thay đổi đặc trưng ảnh bao nhiêu, điều mà giá trị gate một mình không nói được.
+- `scripts/bootstrap_cider.py --changed` so các cặp run, chỉ trên cặp có thay đổi. Ra `$WORK_DIR/bootstrap_round2.txt`.
+
+Bảng `results_test.md` có thêm cột "CIDEr có thay đổi", bỏ 66 cặp no-change ra khỏi phép chấm. Đây là cột nên dùng để so sánh. Cuối bảng có thêm bảng gộp seed, ghi trung bình ± độ lệch chuẩn.
+
+### Cách chạy
+
+Trên máy của m, gửi code mới lên. Chỉ gửi thư mục `vlm`, data đã có sẵn trên server:
+
+```bash
+cd /Users/namtran/orca/workspaces/btl_ml/salmon
+rsync -avP --exclude __pycache__ vlm user@server:/home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/
+```
+
+Trên server:
+
+```bash
+tmux -L cdrepro new -s vlm2
+cd /home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/vlm
+source config.sh && source $VENV/bin/activate && python tests/smoke_test.py   # phải in ALL OK
+MAX_VRAM_GB=22 bash run_all.sh probe      # ~5 phút: đo VRAM và tốc độ của 4 cách chạy
+MAX_VRAM_GB=22 TRAIN_ARGS="--bs 8 --accum 2 --no_gc" EVAL_ARGS="--bs 48" bash run_all.sh round2   # thay bằng cách probe chọn
+# Ctrl+b rồi d để thoát ra, job vẫn chạy
+```
+
+`probe` chạy 30 bước train thật trên R8 với từng cách sau, rồi in VRAM đỉnh và số giây mỗi bước:
+
+| Cách | Ý nghĩa |
+|---|---|
+| `--bs 8 --accum 2` | Như vòng 1, khoảng 7 GB |
+| `--bs 4 --accum 4 --no_gc` | Tắt checkpointing nhưng batch nhỏ, ít VRAM nhất trong các cách tắt |
+| `--bs 8 --accum 2 --no_gc` | Tắt gradient checkpointing: không phải tính lại activation lúc backward, nhanh hơn khoảng 1/3 |
+| `--bs 16 --accum 1 --no_gc` | Cả hai, tốn VRAM nhất |
+
+Cả 4 cách đều có batch hiệu dụng 16 (bs × accum) như vòng 1, nên phép tính gần như y hệt và kết quả vẫn so được với vòng 1. Chọn cách nhanh nhất mà VRAM đỉnh thấp hơn trần khoảng 1.5 GB (probe in sẵn con số này). Con số `mem_gb` chỉ tính tensor, PyTorch còn giữ thêm một ít bộ nhớ đệm.
+
+Lần probe đầu với trần 16 GB: bật checkpointing thì chỉ tốn 6.5 GB (bs 8) và 7.8 GB (bs 16), nhưng bs 16 lại chậm hơn (1.20 so với 1.06 giây/bước) vì GPU đã chạy đầy. Hai cách tắt checkpointing đều vượt 16 GB. Khi GPU trống thì nâng trần lên 22 GB bằng `MAX_VRAM_GB=22`. Không đặt 24 vì CUDA cần khoảng 0.5–1 GB cho chính nó. Nếu người khác vào dùng GPU giữa chừng, job có thể hết VRAM và dừng. Khi đó chạy lại đúng lệnh cũ, nó sẽ chạy tiếp từ `last.pt`. Cách nào vượt trần sẽ báo lỗi hết VRAM ngay trong probe, không lấn sang người khác. `EVAL_ARGS="--bs 48"` cho bước sinh câu chạy batch to hơn, chỉ tốn thêm vài GB.
+
+Muốn chạy một phần thì chỉ định danh sách, ví dụ `RUNS="R8 R1s1 R5s1" TRAIN_ARGS="..." bash run_all.sh round2`. Bị ngắt thì chạy lại đúng lệnh cũ, kể cả `TRAIN_ARGS`: run đã xong được bỏ qua, run dở được chạy tiếp từ `last.pt`.
+
+Theo dõi tiến độ: `tmux -L cdrepro attach -t vlm2`, hoặc `tail -f $ROOT/work/logs/run_all_*.log`.
+
+### Thời gian và dung lượng
+
+| Phần | Ước tính trên RTX 4090 |
+|---|---|
+| R8 (3 epoch) | khoảng 2 giờ |
+| Mỗi run 2 epoch (10 run) | khoảng 1.2–1.5 giờ |
+| Eval mỗi run | vài phút |
+| gate_norm và bootstrap | dưới 15 phút |
+| **Tổng** | **khoảng 15–17 giờ** với cách chạy như vòng 1 |
+
+Nếu `probe` chọn được cách tắt checkpointing, thời gian train giảm khoảng 1/4 đến 1/3, tức tổng còn khoảng 10–13 giờ. Lấy số giây/bước của probe nhân với số bước để ước tính sát hơn: mỗi epoch khoảng 1.320 bước optimizer (21.097 mẫu / 16).
+
+Mỗi run thêm khoảng 125 MB (`best.pt`). Cả vòng 2 tốn khoảng 1.5 GB đĩa.
+
+### Tải kết quả về
+
+```bash
+cd /Users/namtran/orca/workspaces/btl_ml/salmon
+rsync -avP --exclude '*.pt' user@server:/home/iec/sontung_veryIMPORTANT/Continual_Distill_Paper_Reproduce/test/work/ server_work/
+```

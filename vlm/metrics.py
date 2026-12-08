@@ -57,6 +57,10 @@ def score_rows(rows):
         by[r["source"]].append(r)
     res = {"all": {**caption_scores([r["ref"] for r in rows], [r["pred"] for r in rows]),
                    **nochange_scores(rows), "n": len(rows)}}
+    # điểm trên các cặp có thay đổi. Câu tham chiếu no-change chỉ là 5 câu mẫu gán ngẫu nhiên,
+    # nên CIDEr trên tập đó là may rủi; cặp giống nhau chấm bằng nochange_recall / false_alarm.
+    ch = [r for r in rows if not is_nochange(r["ref"])]
+    res["changed"] = {**caption_scores([r["ref"] for r in ch], [r["pred"] for r in ch]), "n": len(ch)}
     for s, rs in sorted(by.items()):
         res[s] = {**caption_scores([r["ref"] for r in rs], [r["pred"] for r in rs]), "n": len(rs)}
     return res

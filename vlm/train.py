@@ -31,7 +31,7 @@ def save_atomic(obj, path):
 def parse():
     p = argparse.ArgumentParser()
     p.add_argument("--run", required=True, help="A1, A2 (alignment) hoặc R1..R7 (SFT)")
-    p.add_argument("--epochs", type=int, default=None, help="mặc định: align 1, sft 3")
+    p.add_argument("--epochs", type=int, default=None, help="mặc định: theo cấu hình run, không có thì align 1, sft 3")
     p.add_argument("--bs", type=int, default=None, help="micro batch. mặc định: align 16, sft 8")
     p.add_argument("--accum", type=int, default=2)
     p.add_argument("--lr", type=float, default=None, help="LR projector. mặc định: align 1e-3, sft 1e-4")
@@ -45,9 +45,11 @@ def parse():
     p.add_argument("--save_every", type=int, default=300, help="lưu last.pt mỗi N bước optimizer")
     p.add_argument("--limit", type=int, default=None, help="debug: chỉ lấy N mẫu")
     p.add_argument("--max_steps", type=int, default=None, help="debug: dừng sau N bước optimizer")
+    p.add_argument("--no_gc", action="store_true",
+                   help="tắt gradient checkpointing: nhanh hơn khoảng 1/3 nhưng tốn VRAM hơn nhiều")
     p.add_argument("--resume", action="store_true")
     p.add_argument("--name", default=None, help="tên thư mục output (mặc định = --run). Dùng khi chạy thử")
-    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--seed", type=int, default=None, help="mặc định: theo cấu hình run, không có thì 42")
     p.add_argument("--vision", default=VISION_NAME)
     p.add_argument("--llm", default=LLM_NAME)
     return p.parse_args()
@@ -99,7 +101,8 @@ def main():
     work = env_path("WORK_DIR")
     out = os.path.join(work, "runs", a.name or a.run)
     setup_logging(out)
-    a.epochs = a.epochs or (1 if stage == "align" else 3)
+    a.epochs = a.epochs or rc.get("epochs") or (1 if stage == "align" else 3)
+    a.seed = a.seed if a.seed is not None else rc.get("seed", 42)
     a.bs = a.bs or (16 if stage == "align" else 8)
     a.lr = a.lr or (1e-3 if stage == "align" else 1e-4)
     logging.info("run %s stage=%s cfg=%s args=%s", a.run, stage, rc, vars(a))
@@ -110,14 +113,15 @@ def main():
 
     tok, tok_ids = build_tokenizer(a.llm)
     model = DiffVLM(a.vision, a.llm, tok_ids, pe=rc["pe"], fusion=rc.get("fusion", "none"),
-                    lora_r=a.lora_r if stage == "sft" else 0,
+                    lora_r=a.lora_r if stage == "sft" else 0, gate_init=rc.get("gate_init", 0.0),
                     dtype=torch.bfloat16 if device.type == "cuda" else torch.float32)
     if stage == "sft":
         init = os.path.join(work, "runs", rc["init"], "final.pt")
         assert os.path.exists(init), f"chưa có {init}: chạy alignment {rc['init']} trước"
         model.load_trainable(torch.load(init, map_location="cpu"), init)
     model.to(device)
-    model.lm.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    if not a.no_gc:
+        model.lm.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model.train()
 
     # ---------------- data
@@ -181,7 +185,7 @@ def main():
             step += 1
             if step % a.log_every == 0 or step == 1:
                 el = time.time() - t0
-                rec = dict(step=step, epoch=epoch, loss=run_loss / run_n, lr=sched.get_last_lr()[0], gnorm=float(gn),
+                rec = dict(step=step, epoch=epoch, loss=run_loss / run_n, lr=sched.get_last_lr()[0], gnorm=float(gn), time_s=round(el, 2),
                            mem_gb=torch.cuda.max_memory_allocated() / 1024 ** 3 if device.type == "cuda" else 0,
                            **model.gates())
                 logging.info("step %d/%d ep %d loss %.4f lr %.2e gn %.2f mem %.1fGB %s | %.1f phút, còn ~%.0f phút",

@@ -10,6 +10,13 @@
     "n_change": 1105,
     "n": 1171
   },
+  "changed": {
+    "BLEU4": 29.11,
+    "ROUGE_L": 54.53,
+    "CIDEr": 183.92,
+    "METEOR": 26.98,
+    "n": 1105
+  },
   "birds-to-words": {
     "BLEU4": 29.62,
     "ROUGE_L": 50.92,

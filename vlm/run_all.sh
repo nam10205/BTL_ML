@@ -4,6 +4,9 @@
 #   RUNS="R7" bash run_all.sh             # chỉ chạy R7
 #   TRAIN_ARGS="--bs 4 --accum 4" bash run_all.sh   # thêm tham số cho train.py (EVAL_ARGS cho eval.py)
 #   bash run_all.sh check                 # chạy thử: test logic + 20 bước train thật để đo VRAM/tốc độ
+#   bash run_all.sh probe                 # đo VRAM và tốc độ của vài cách chạy (batch lớn, tắt checkpointing)
+#   bash run_all.sh round2                # vòng 2: R8, R9, R10 và lặp seed (danh sách ROUND2 trong common.py),
+#                                         # xong thì đo gate_norm và chạy bootstrap
 # Tự dọn để đỡ tốn đĩa: xong A1 và A2 thì xoá ảnh LLaVA (KEEP_LLAVA=1 để giữ),
 # xong Q0 thì xoá Qwen3-VL-2B khỏi cache (KEEP_Q0_MODEL=1 để giữ).
 set -uo pipefail
@@ -45,7 +48,41 @@ EOF
   exit 0
 fi
 
+if [ "${1:-}" = "probe" ]; then
+  # Thử vài cách chạy nhanh hơn, mỗi cách 30 bước train thật trên R8, đo VRAM đỉnh và tốc độ.
+  # Batch hiệu dụng giữ bằng 16 (bs x accum) như vòng 1, nên kết quả vẫn so được.
+  [ -f "$WORK_DIR/runs/A1/final.pt" ] || { echo "!! thiếu A1/final.pt"; exit 1; }
+  echo "trần VRAM: $MAX_VRAM_GB GB (đổi bằng MAX_VRAM_GB=22 bash run_all.sh probe)"
+  for cfg in "--bs 8 --accum 2" "--bs 4 --accum 4 --no_gc" "--bs 8 --accum 2 --no_gc" "--bs 16 --accum 1 --no_gc"; do
+    n="probe_$(echo $cfg | tr -d ' -')"
+    rm -rf "$WORK_DIR/runs/$n"
+    echo "---- $cfg"
+    if python train.py --run R8 --name "$n" --limit 800 --max_steps 30 --log_every 10 $cfg > "$WORK_DIR/logs/$n.log" 2>&1; then
+      python scripts/probe_report.py "$WORK_DIR/runs/$n"
+    else
+      if grep -q "OutOfMemory\|out of memory" "$WORK_DIR/logs/$n.log"; then
+        echo "   hết VRAM (vượt trần $MAX_VRAM_GB GB)"
+      else
+        echo "   lỗi khác, xem $WORK_DIR/logs/$n.log"; tail -n 3 "$WORK_DIR/logs/$n.log" | sed 's/^/   /'
+      fi
+    fi
+    rm -rf "$WORK_DIR/runs/$n"
+  done
+  lim=$(python -c "print(float('$MAX_VRAM_GB') - 1.5)")
+  echo "Chọn cách nhanh nhất có VRAM đỉnh <= $lim GB, rồi chạy: MAX_VRAM_GB=$MAX_VRAM_GB TRAIN_ARGS=\"<cách đó>\" bash run_all.sh round2"
+  exit 0
+fi
+
+ROUND=1
+if [ "${1:-}" = "round2" ]; then
+  ROUND=2
+  RUNS="${RUNS:-$(python -c 'from common import ROUND2; print(" ".join(ROUND2))')}"
+  for a in A1 A2; do
+    [ -f "$WORK_DIR/runs/$a/final.pt" ] || { echo "!! thiếu $WORK_DIR/runs/$a/final.pt (vòng 2 khởi tạo từ A1/A2)"; exit 1; }
+  done
+fi
 RUNS="${RUNS:-A1 A2 R1 R2 R3 R4 R5 R6 Q0}"
+echo "runs: $RUNS"
 for r in $RUNS; do
   d="$WORK_DIR/runs/$r"
   echo "================ $r  $(date)"
@@ -67,4 +104,15 @@ for r in $RUNS; do
   fi
 done
 python scripts/summarize.py
+if [ $ROUND = 2 ]; then
+  R="$WORK_DIR/runs"
+  echo "================ gate_norm  $(date)"
+  python scripts/gate_norm.py R3 R4 R5 R6 R8 R9 R10 || echo "!! gate_norm lỗi"
+  echo "================ bootstrap  $(date)"
+  {
+    echo "## Quy trình cũ (3 epoch, seed 42), chỉ cặp có thay đổi"; python scripts/bootstrap_cider.py "$R" R1 R2 R5 R8 --changed
+    echo; echo "## Quy trình mới (2 epoch, seed 1), chỉ cặp có thay đổi"; python scripts/bootstrap_cider.py "$R" R1s1 R8s1 R10 R9 R5s1 --changed
+  } > "$WORK_DIR/bootstrap_round2.txt" 2>&1
+  cat "$WORK_DIR/bootstrap_round2.txt"
+fi
 echo "== xong tất cả $(date)"
