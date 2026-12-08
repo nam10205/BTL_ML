@@ -1,0 +1,447 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phân tích kết quả</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap&subset=vietnamese">
+<style>
+/* Layout: một cột đọc 760px, bảng và biểu đồ được rộng tới 1040px. Xanh = 1D RoPE, cam = MRoPE. */
+:root{
+  --bg:#f6f7f8; --surface:#ffffff; --ink:#13171c; --muted:#59626e; --faint:#6b737e; --line:#dde1e6;
+  --rope1d:#2a78d6; --mrope:#eb6834; --heat:42,120,214; --sig:#13171c; --nsig:#a3aab3;
+  --good:#1f7a4a; --bad:#b3372f; --chip:#eef1f4;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111316; --surface:#191c20; --ink:#eceef0; --muted:#a6aeb8; --faint:#8b939e; --line:#2c3138;
+  --rope1d:#3987e5; --mrope:#d95926; --heat:57,135,229; --sig:#eceef0; --nsig:#5f6670;
+  --good:#4cc283; --bad:#ec7a70; --chip:#22262b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111316; --surface:#191c20; --ink:#eceef0; --muted:#a6aeb8; --faint:#8b939e; --line:#2c3138;
+  --rope1d:#3987e5; --mrope:#d95926; --heat:57,135,229; --sig:#eceef0; --nsig:#5f6670;
+  --good:#4cc283; --bad:#ec7a70; --chip:#22262b; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font:400 15.5px/1.6 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto;padding-block:48px 80px;display:flex;flex-direction:column;gap:56px}
+.prose{max-width:760px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:26px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:18px;min-width:0}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:18px;color:var(--muted);max-width:720px}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.mono,td.n,th.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--chip);padding:2px 6px;border-radius:4px}
+b,strong{font-weight:600}
+
+/* hero */
+header{display:flex;flex-direction:column;gap:18px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tile{background:var(--surface);padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.tile .v{font:500 28px/1 var(--f-mono);font-variant-numeric:tabular-nums}
+.tile .k{font-size:13px;color:var(--muted);line-height:1.4}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* pipeline */
+.pipe{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding-bottom:4px}
+.node{flex:1 0 132px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.node b{font-family:var(--f-display);font-size:15px}
+.node span{font-size:12.5px;color:var(--muted);line-height:1.4}
+.node.fz{border-style:dashed}
+.node.var{border-color:var(--ink)}
+.arrow{flex:0 0 26px;display:flex;align-items:center;justify-content:center;color:var(--faint);font-family:var(--f-mono)}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;font-size:12px;color:var(--muted);letter-spacing:.03em;background:var(--surface)}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right}
+tr.base td{color:var(--muted)}
+td.best{font-weight:600}
+td.void{color:var(--faint);text-decoration:line-through}
+.run{font-family:var(--f-mono);font-weight:500}
+.pe{display:inline-flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.d1{background:var(--rope1d)} .dm{background:var(--mrope)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* charts */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 18px 10px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card svg{display:block;width:100%;height:auto;overflow:visible}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+svg text{fill:var(--muted);font:12px var(--f-mono)}
+svg .lab{fill:var(--ink);font:500 12.5px var(--f-mono)}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .zero{stroke:var(--faint);stroke-width:1.5}
+.hit{fill:transparent;cursor:default}
+
+/* findings */
+.find{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:760px){.find{grid-template-columns:1fr}}
+.f{border-top:2px solid var(--ink);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.f .tag{display:inline-block;vertical-align:3px;margin-left:6px;font:500 11.5px/1 var(--f-mono);padding:4px 7px;border-radius:4px;background:var(--chip);white-space:nowrap}
+.f .tag.ok{color:var(--good)} .f .tag.no{color:var(--bad)} .f .tag.mid{color:var(--muted)}
+.f p{font-size:14.5px}
+
+/* examples */
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:820px){.ex{grid-template-columns:1fr}}
+.e{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.e .src{font:500 12px var(--f-mono);color:var(--muted)}
+.e dl{margin:0;display:grid;grid-template-columns:44px 1fr;gap:6px 10px;font-size:14px}
+.e dt{font:500 12px/1.9 var(--f-mono);color:var(--muted)}
+.e dd{margin:0;min-width:0}
+.e dd.ref{font-weight:500}
+.e .note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+ol.plain{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+
+.legend svg{display:inline-block;width:14px;height:14px;flex:none}
+.diff td,.diff th{padding:9px 9px}
+.diff td.n{font-size:12.5px}
+.diff .lab2{display:block;font-size:12px}
+.diff .pos{color:var(--good)} .diff .neg{color:var(--bad)} .diff .mix{color:var(--muted)}
+.diff td.cons{font-weight:600}
+.r2note{font-size:13.5px;color:var(--muted);border-left:2px solid var(--line);padding-left:10px}
+#tip{position:fixed;pointer-events:none;z-index:20;background:var(--ink);color:var(--bg);font:12.5px/1.45 var(--f-mono);padding:7px 10px;border-radius:6px;max-width:280px;opacity:0;transition:opacity .08s}
+@media (prefers-reduced-motion:reduce){#tip{transition:none}}
+</style>
+<style>
+a{color:inherit;text-decoration-color:var(--faint);text-underline-offset:3px}
+nav.top{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 13px var(--f-mono);color:var(--muted)}
+nav.top span{color:var(--ink);font-weight:600}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.answer{font:600 17px/1.5 var(--f-body);border-left:3px solid var(--ink);padding-left:12px;max-width:760px}
+ol.big{font-size:15.5px;gap:10px}
+table.wrap-cells td{white-space:normal;vertical-align:top;min-width:120px}
+table.wrap-cells td:first-child{min-width:150px}
+.find .f ul.plain{font-size:14.5px}
+</style>
+</head><body>
+<div class="wrap">
+
+<header>
+  <nav class="top"><a href="README.md">README</a><a href="KET_QUA.html">Kết quả (bảng và biểu đồ)</a><span>Phân tích kết quả</span><a href="docs/SU_DUNG_MODEL.md">Dùng model</a><a href="docs/NHAT_KY_CAC_RUN.md">Nhật ký run</a></nav>
+  <p class="eyebrow">Bài tập lớn · mô tả khác biệt giữa hai ảnh</p>
+  <h1>Phân tích kết quả</h1>
+  <p class="lead">Trang này giải thích từng kết quả: số liệu nói gì, vì sao lại ra như vậy, và kết luận chắc tới đâu. Bảng số đầy đủ và biểu đồ nằm ở <a href="KET_QUA.html">KET_QUA.html</a>. Mỗi phần mở đầu bằng một câu trả lời ngắn, rồi mới tới chi tiết.</p>
+</header>
+
+<section>
+  <h2>Đọc nhanh</h2>
+  <ol class="plain big">
+    <li><b>Fine-tune hơn xa zero-shot.</b> Model tự ghép (SigLIP2 + Qwen3-1.7B + LoRA) đạt CIDEr khoảng 190–200 trên cặp có thay đổi. Qwen3-VL-2B chưa fine-tune chỉ đạt 26.</li>
+    <li><b>R8 (1D RoPE + phép trừ) là cấu hình tốt nhất tính chung</b>: CIDEr trung bình 3 seed 197.1 và nhận đúng 89% cặp giống nhau. Nhưng nó chỉ hơn R1 và R5 khoảng 2–3 điểm, trong khi seed lệch tới 10.</li>
+    <li><b>MRoPE không có lợi cho bài toán hai ảnh.</b> CIDEr thấp hơn hoặc bằng 1D, và model kém nhận ra hai ảnh giống nhau hẳn (79% so với 88%).</li>
+    <li><b>Phép trừ đặc trưng giúp ảnh thẳng hàng và hại ảnh không thẳng hàng.</b> Với MRoPE, nó tăng clevr-change 16–19 điểm và giảm birds-to-words 5–8 điểm ở cả 3 seed. Đây là kết quả chắc nhất của đề tài.</li>
+    <li><b>Cross-attention ở vòng 1 không được dùng</b> vì gate khởi tạo bằng 0 làm gradient quá yếu. Khởi tạo gate bằng 0.1 thì nó hoạt động.</li>
+    <li><b>Seed quan trọng hơn ta nghĩ.</b> Vài kết luận của vòng 1 (1 seed) bị đảo khi chạy thêm seed. Cần ít nhất 2–3 seed trước khi kết luận.</li>
+    <li><b>Ảnh chụp thật bị lệch góc thì model bó tay.</b> Model đã học rằng lệch khung hình nghĩa là "không có gì khác".</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Thuật ngữ</h2>
+  <div class="tbl"><table class="wrap-cells">
+    <thead><tr><th>Từ</th><th>Nghĩa trong đề tài này</th></tr></thead>
+    <tbody>
+      <tr><td><b>CIDEr</b></td><td>Điểm chính để so các run. Nó đo câu của model trùng bao nhiêu cụm từ với câu đáp án, và cụm từ hiếm được tính nặng hơn cụm từ phổ biến. Càng cao càng tốt, thường dưới 300. Trang này hay dùng "CIDEr trên cặp có thay đổi", tức chỉ tính trên 1.105 cặp có thay đổi thật.</td></tr>
+      <tr><td><b>BLEU-4, METEOR, ROUGE-L</b></td><td>Các điểm đo độ giống chữ khác, báo kèm cho đủ. Chúng xếp hạng các run gần giống CIDEr.</td></tr>
+      <tr><td><b>NC recall</b></td><td>Trên 66 cặp ảnh giống nhau (no-change), model nói đúng "không có khác biệt" ở bao nhiêu cặp.</td></tr>
+      <tr><td><b>Báo nhầm</b></td><td>Trên 1.105 cặp có thay đổi, model lại nói "giống nhau" ở bao nhiêu cặp. Lỗi ngược với NC recall.</td></tr>
+      <tr><td><b>1D RoPE</b></td><td>Cách mã hoá vị trí gốc của Qwen3: mọi token, kể cả 144 token của mỗi ảnh, được đánh số 0, 1, 2, ... nối tiếp nhau.</td></tr>
+      <tr><td><b>MRoPE-I, reset</b></td><td>Mã hoá vị trí 3 trục (thời gian, hàng, cột) xen kẽ tần số, kiểu Qwen-VL. Mỗi token ảnh mang toạ độ (hàng, cột) thật của nó. "Reset" nghĩa là toạ độ hàng và cột của mỗi ảnh lại bắt đầu từ 0.</td></tr>
+      <tr><td><b>Fusion</b></td><td>Một module nhỏ trộn đặc trưng của 2 ảnh trước khi đưa vào LLM: <code>f₁′ = f₁ + gate·F(f₁, f₂)</code>, áp dụng đối xứng cho cả 2 ảnh.</td></tr>
+      <tr><td><b>Các kiểu F</b></td><td><code>none</code>: không trộn. <code>sub</code> (phép trừ): <code>MLP(LN(f₁ − f₂))</code> theo từng patch. <code>subcat</code>: <code>MLP(LN([f₁; f₁ − f₂]))</code>, giữ thêm đặc trưng gốc. <code>xattn</code>: mỗi patch ảnh này nhìn mọi patch ảnh kia bằng cross-attention.</td></tr>
+      <tr><td><b>Gate</b></td><td>Một số duy nhất nhân với đầu ra của fusion. Khởi tạo bằng 0 để lúc bắt đầu train, model y hệt bản không có fusion. Độ lớn của gate sau khi train cho biết sơ bộ fusion có được dùng không.</td></tr>
+      <tr><td><b>Seed</b></td><td>Số khởi tạo ngẫu nhiên (thứ tự dữ liệu, khởi tạo trọng số). Cùng cấu hình mà khác seed thì ra kết quả khác.</td></tr>
+      <tr><td><b>Paired bootstrap</b></td><td>Cách tính khoảng tin cậy: lấy lại ngẫu nhiên 1.105 cặp test 5.000 lần, mỗi lần tính chênh lệch giữa 2 run trên cùng các cặp. Nếu 95% số lần chênh lệch cùng dấu thì coi là có ý nghĩa. Cách này chỉ tính độ biến động của tập test, không tính độ biến động do seed.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Bài toán, dữ liệu và cách train</h2>
+  <div class="cols">
+    <div class="stack">
+      <h3>Dữ liệu</h3>
+      <p>Gộp 4 bộ có sẵn và 1 bộ tự tạo, tổng 21.097 cặp train, 1.171 val và 1.171 test. Tập được chia theo cụm ảnh, nên không ảnh nào xuất hiện ở 2 tập.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Nguồn</th><th class="n">Test</th><th>Loại ảnh</th><th class="n">Đáp án TB</th></tr></thead>
+        <tbody>
+          <tr><td>spot-the-diff</td><td class="n">386</td><td>camera giám sát đứng yên</td><td class="n">22.9 từ</td></tr>
+          <tr><td>magicbrush</td><td class="n">392</td><td>ảnh COCO bị sửa bằng DALL-E 2</td><td class="n">10.6 từ</td></tr>
+          <tr><td>clevr-change</td><td class="n">199</td><td>khối 3D, góc máy lệch nhẹ</td><td class="n"></td></tr>
+          <tr><td>birds-to-words</td><td class="n">128</td><td>hai con chim khác nhau</td><td class="n">41.7 từ</td></tr>
+          <tr><td>no-change</td><td class="n">66</td><td>tự tạo, xem bên dưới</td><td class="n"></td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">Cặp no-change được tạo bằng cách lấy một ảnh, cắt viền tối đa 2%, đổi độ sáng ±8% và nén JPEG lại. Câu đáp án là 1 trong 5 câu mẫu cố định. Hai chi tiết này giải thích nhiều điều ở các phần sau.</p>
+    </div>
+    <div class="stack">
+      <h3>Train hai bước</h3>
+      <ul class="plain">
+        <li><b>Alignment</b> (A1 cho 1D, A2 cho MRoPE): chỉ train projector trên 100K ảnh LLaVA-Pretrain kèm chú thích, 1 epoch, lr 1e-3, khoảng 1 giờ. Bước này dạy projector chuyển đặc trưng ảnh sang dạng LLM hiểu được.</li>
+        <li><b>SFT</b>: train projector, LoRA r=16 trên mọi lớp linear của Qwen3, và fusion nếu có, trên 21.097 cặp ảnh. Lịch chuẩn là 3 epoch, batch hiệu dụng 16, lr 1e-4 (fusion 2e-4). Checkpoint lấy theo val loss thấp nhất, luôn rơi vào epoch 2.</li>
+        <li><b>Chấm</b>: sinh câu kiểu greedy (luôn chọn token xác suất cao nhất), tối đa 160 token, trên 1.171 cặp test.</li>
+      </ul>
+      <h3>Hai vòng chạy</h3>
+      <ul class="plain">
+        <li><b>Vòng 1</b>: 6 cấu hình (R1–R6) theo bảng 2×2 PE × fusion và vài biến thể, mỗi cấu hình 1 seed, cộng mốc Q0.</li>
+        <li><b>Vòng 2</b>: chạy lại R1, R2, R5 với seed 1 và 2, thêm R8 (1D + phép trừ) với 3 seed, thêm R9 (xattn, gate khởi tạo 0.1) và R10 (subcat). Seed 1 và 2 dùng lịch 2 epoch để tiết kiệm thời gian, và hoá ra lịch này làm điểm thấp hơn (xem phần lịch train).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>1. Fine-tune có đáng không?</h2>
+  <p class="answer">Có, chênh lệch rất lớn: khoảng 195 so với 26 CIDEr.</p>
+  <div class="prose stack">
+    <p>Qwen3-VL-2B zero-shot (Q0) thua vì hai lý do.</p>
+    <ul class="plain">
+      <li><b>Nó không thấy thay đổi nhỏ.</b> Q0 trả lời "The two images are identical" ở 583 trên 1.105 cặp có thay đổi (52.8%): 247/386 cặp spot-the-diff, 232/392 magicbrush, 103/199 clevr-change. Những thay đổi kiểu một người đi bộ hay một khối đổi chất liệu thì nó bỏ qua. Cũng vì nghiêng hẳn về câu "giống nhau" nên Q0 đạt NC recall 100%, con số này không có giá trị.</li>
+      <li><b>Văn phong lệch.</b> Q0 viết câu dài kiểu "The primary alteration between the two images is...", còn đáp án ngắn và theo khuôn. Ở birds-to-words, Q0 tả khá hợp lý mà CIDEr vẫn chỉ 24.7.</li>
+    </ul>
+    <p>Vậy con số 26 phản ánh cả việc không thấy thay đổi lẫn việc chưa học văn phong. Dù tách hai phần này ra, kết luận vẫn giữ: với khoảng 21K cặp ảnh và LoRA, một model 1.7B tự ghép vượt xa một VLM 2B đa dụng trên bài toán này.</p>
+  </div>
+</section>
+
+<section>
+  <h2>2. Nên mã hoá vị trí ảnh kiểu 1D hay MRoPE?</h2>
+  <p class="answer">1D. MRoPE không tăng CIDEr, và làm model kém nhận ra hai ảnh giống nhau.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>So sánh (cùng fusion, khác PE)</th><th class="n">Seed 42</th><th class="n">Seed 1</th><th class="n">Seed 2</th><th class="n">Trung bình</th></tr></thead>
+    <tbody>
+      <tr><td>R1 − R2, không fusion: CIDEr</td><td class="n">+7.6</td><td class="n">+1.3</td><td class="n">+5.8</td><td class="n"><b>+4.9</b></td></tr>
+      <tr><td>R8 − R5, có phép trừ: CIDEr</td><td class="n">−0.6</td><td class="n">+3.5</td><td class="n">+5.3</td><td class="n"><b>+2.7</b></td></tr>
+      <tr><td>R3 − R4, có xattn: CIDEr (vòng 1)</td><td class="n">+12.6</td><td class="n"></td><td class="n"></td><td class="n">CI [+2.7, +22.2]</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Cặp giống nhau nhận đúng (trên 66)</th><th class="n">Seed 42</th><th class="n">Seed 1</th><th class="n">Seed 2</th><th class="n">Báo nhầm (trên 1.105)</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pe"><i class="dot d1"></i>R1: 1D</span></td><td class="n">58</td><td class="n">59</td><td class="n">58</td><td class="n">0, 0, 2</td></tr>
+      <tr><td><span class="pe"><i class="dot d1"></i>R8: 1D + trừ</span></td><td class="n">62</td><td class="n">57</td><td class="n">58</td><td class="n">1, 1, 2</td></tr>
+      <tr><td><span class="pe"><i class="dot dm"></i>R2: MRoPE</span></td><td class="n">58</td><td class="n">53</td><td class="n">47</td><td class="n">4, 4, 6</td></tr>
+      <tr><td><span class="pe"><i class="dot dm"></i>R5: MRoPE + trừ</span></td><td class="n">56</td><td class="n">52</td><td class="n">49</td><td class="n">1, 0, 6</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose stack">
+    <p><b>Số liệu nói gì.</b> 1D hơn MRoPE ở 5 trên 6 cặp so sánh CIDEr, nhưng mỗi lần chỉ vài điểm. Rõ hơn là NC recall: cả 6 run 1D nhận đúng từ 57/66 cặp trở lên, còn 5 trên 6 run MRoPE chỉ từ 56 trở xuống, thấp nhất 47 (71%). MRoPE cũng hay nói nhầm cặp có thay đổi là "giống nhau" hơn. Phần CIDEr bị kéo xuống nhiều nhất ở magicbrush, và ở clevr-change khi đi với xattn. Bật hay tắt reset (R6 so với R4) không tạo khác biệt rõ (+3.1, CI [−4.5, +10.7]).</p>
+    <p><b>Không phải do bước alignment.</b> Loss cuối của A1 (1D) và A2 (MRoPE) gần như bằng nhau: 2.748 và 2.767.</p>
+    <p><b>Giải thích, mức giả thuyết.</b></p>
+    <ul class="plain">
+      <li><i>Vì sao CIDEr không tăng.</i> Qwen3-1.7B chỉ được pretrain trên chữ với RoPE 1D. MRoPE-interleave chia lại tần số quay cho 3 trục và nén vị trí của token ảnh, nên phần chữ phía sau ảnh nằm ở vị trí khác hẳn lúc pretrain. LLM phải quen lại với cách đánh vị trí mới chỉ bằng LoRA r=16 trong 3 epoch. Các model như Qwen2-VL dùng MRoPE từ lúc pretrain đa phương thức với rất nhiều dữ liệu, nên mới hưởng được lợi.</li>
+      <li><i>Vì sao kém nhận ra cặp giống nhau.</i> Với reset, token ở góc trên trái của ảnh 1 và của ảnh 2 mang cùng toạ độ (hàng, cột), chỉ khác trục thời gian. Hai ảnh gần như chồng lên nhau trong không gian vị trí. Muốn khẳng định hai ảnh giống nhau, model phải so được từng phần của ảnh này với phần tương ứng của ảnh kia, và việc đó khó hơn khi vị trí không tách bạch.</li>
+    </ul>
+    <p class="r2note">Ở vòng 1 (1 seed), R1 − R2 = +8.6 với p ≈ 0.06, nên lúc đó chưa dám kết luận. Vòng 2 cho thấy hướng này lặp lại ở cả 3 seed.</p>
+  </div>
+</section>
+
+<section>
+  <h2>3. Fusion nào có ích?</h2>
+  <p class="answer">Trên nền 1D, cả ba kiểu (trừ, subcat, xattn có gate khởi tạo khác 0) đều nhỉnh hơn không fusion nhưng không phân biệt được với nhau. Phép trừ có tác dụng rõ nhất khi đi với MRoPE.</p>
+
+  <div class="find">
+    <div class="f"><h3>Cross-attention: kẹt vì gate khởi tạo 0 <span class="tag ok">đã tìm ra nguyên nhân</span></h3>
+      <p>Ở vòng 1, gate của xattn chỉ đi từ 0 tới khoảng −0.003 sau 3 epoch, ở cả R3, R4 và R6. R3 (1D + xattn) sinh câu giống hệt R1 (1D, không fusion) ở 497/1.171 mẫu (42%). Để so sánh, R1 và R2 chỉ trùng 289 mẫu. Với MRoPE, thêm xattn còn làm kém đi (R2 − R4 = +7.7, CI [+0.7, +15.0]).</p>
+      <p>Lý do: gate = 0 thì gradient vào các tham số của F bằng 0, chỉ gate tự nhận được gradient. Lúc đầu F là ngẫu nhiên, đầu ra của cross-attention gần như trung bình của các patch ảnh kia và ít liên quan tới chỗ khác nhau, nên gradient đẩy gate ra khỏi 0 rất yếu. Gate không mở thì F không học, F không học thì gate không có lý do để mở.</p>
+      <p>Kiểm chứng ở vòng 2: R9 khởi tạo gate bằng 0.1. Gate giảm xuống 0.0715 rồi dừng, không về 0, và CIDEr 196.7 ngang các fusion khác.</p></div>
+
+    <div class="f"><h3>Phép trừ: giúp clevr, hại birds <span class="tag ok">chắc nhất đề tài</span></h3>
+      <p>Gate của phép trừ mở tới khoảng |0.03|, gấp 10 lần xattn ở vòng 1. Đây là fusion duy nhất ở vòng 1 mà model thật sự dùng tới. Dấu của gate không quan trọng, vì MLP phía sau tự đổi dấu được, và thực tế có seed ra âm, có seed ra dương.</p>
+      <p>Trên nền MRoPE, thêm phép trừ (R5 − R2) làm:</p>
+      <ul class="plain">
+        <li>clevr-change tăng +19.3, +15.7 và +15.7 ở 3 seed;</li>
+        <li>birds-to-words giảm −6.4, −8.4 và −5.2.</li>
+      </ul>
+      <p>Cả hai chiều đều lặp lại ở mọi seed.</p>
+      <p>Lý do: ở clevr và spot-the-diff, hai ảnh cùng cảnh, cùng góc máy, nên hiệu <code>f₁ − f₂</code> tại mỗi patch gần 0 ở chỗ không đổi và lớn ở chỗ thay đổi. Nó chỉ thẳng vào chỗ cần tả. Ở birds-to-words, hai con chim khác tư thế và vị trí, nên trừ hai patch cùng toạ độ không mang ý nghĩa gì, chỉ thêm nhiễu.</p></div>
+
+    <div class="f"><h3>Phép trừ trên nền 1D: yếu và không đều <span class="tag mid">phụ thuộc PE</span></h3>
+      <p>R8 − R1, ghi lần lượt seed 42 / 1 / 2:</p>
+      <ul class="plain">
+        <li>clevr-change: +3.8 / −0.5 / +5.7</li>
+        <li>birds-to-words: −5.1 / +3.6 / −0.7</li>
+      </ul>
+      <p>Hai hiệu ứng ở trên yếu hẳn và đổi chiều tuỳ seed. Tính chung, R8 vẫn hơn R1 khoảng 2.4 CIDEr trung bình 3 seed.</p>
+      <p>Cách hiểu hợp lý: với 1D, hai ảnh nằm ở hai đoạn vị trí khác nhau, và LLM tự so được hai ảnh qua self-attention phần nào. Với MRoPE reset, hai ảnh chồng vị trí lên nhau (phần 2), nên LLM khó tự so, và tín hiệu <code>f₁ − f₂</code> làm sẵn có giá trị hơn nhiều. Phép trừ phần nào bù cho chỗ yếu của MRoPE: R5 bằng R1 trong phạm vi sai số.</p></div>
+
+    <div class="f"><h3>Subcat: hứa hẹn, mới có 1 seed <span class="tag mid">chưa đủ chắc</span></h3>
+      <p>R10 ghép <code>[f₁; f₁ − f₂]</code> thay vì chỉ dùng hiệu, mong giữ được đặc trưng gốc cho các cặp không thẳng hàng. Kết quả:</p>
+      <ul class="plain">
+        <li>CIDEr 198.0, cao nhất trong seed 1.</li>
+        <li>magicbrush 243.6, cao nhất mọi run.</li>
+        <li>birds-to-words 54.7, cao hơn R8s1 (48.5), đúng như ý định.</li>
+      </ul>
+      <p>Nhưng R10 chỉ hơn R8s1 +1.7, CI [−5.2, +8.6], nên chưa phân biệt được.</p></div>
+  </div>
+
+  <div class="tbl"><table>
+    <thead><tr><th>Paired bootstrap trong cùng seed 1 (CIDEr cặp có đổi)</th><th class="n">Chênh</th><th class="n">95% CI</th><th>Đọc là</th></tr></thead>
+    <tbody>
+      <tr><td>R8s1 (trừ) − R1s1 (không fusion)</td><td class="n">+6.5</td><td class="n">[+0.3, +12.7]</td><td>có ý nghĩa</td></tr>
+      <tr><td>R10 (subcat) − R1s1</td><td class="n">+8.1</td><td class="n">[+0.1, +16.3]</td><td>có ý nghĩa</td></tr>
+      <tr><td>R9 (xattn, gate 0.1) − R1s1</td><td class="n">+6.8</td><td class="n">[+0.1, +13.7]</td><td>có ý nghĩa</td></tr>
+      <tr><td>R5s1 (MRoPE + trừ) − R1s1</td><td class="n">+2.9</td><td class="n">[−6.4, +12.3]</td><td>không khác</td></tr>
+      <tr><td>R10 − R8s1</td><td class="n">+1.7</td><td class="n">[−5.2, +8.6]</td><td>không khác</td></tr>
+      <tr><td>R9 − R8s1</td><td class="n">+0.4</td><td class="n">[−6.2, +7.2]</td><td>không khác</td></tr>
+    </tbody>
+  </table></div>
+  <p class="prose small muted">Seed 1 là seed tệ nhất của R1 (189.9 so với 199.3 và 194.8), nên phần thắng của ba fusion so với R1s1 có thể bị phóng đại. Gate nhỏ cũng chưa chứng minh fusion đóng góp ít, vì độ lớn của F không bị chặn. Muốn khẳng định phải đo ‖gate·F‖ / ‖f‖ (<code>vlm/scripts/gate_norm.py</code>), việc này chưa chạy được vì lúc đó GPU bị tiến trình khác chiếm.</p>
+</section>
+
+<section>
+  <h2>4. Kết quả chắc tới đâu: seed và khoảng tin cậy</h2>
+  <p class="answer">Seed làm CIDEr lệch tới 10 điểm, bằng hoặc lớn hơn phần lớn chênh lệch giữa các cấu hình.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Cấu hình</th><th class="n">Seed 42 (3 ep)</th><th class="n">Seed 1 (2 ep)</th><th class="n">Seed 2 (2 ep)</th><th class="n">Trung bình</th><th class="n">Max − min</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pe"><i class="dot d1"></i>R8: 1D + trừ</span></td><td class="n">200.1</td><td class="n">196.3</td><td class="n">194.8</td><td class="n"><b>197.1</b></td><td class="n">5.3</td></tr>
+      <tr><td><span class="pe"><i class="dot d1"></i>R1: 1D</span></td><td class="n">199.3</td><td class="n">189.9</td><td class="n">194.8</td><td class="n">194.7</td><td class="n">9.4</td></tr>
+      <tr><td><span class="pe"><i class="dot dm"></i>R5: MRoPE + trừ</span></td><td class="n">200.7</td><td class="n">192.8</td><td class="n">189.5</td><td class="n">194.3</td><td class="n">11.2</td></tr>
+      <tr><td><span class="pe"><i class="dot dm"></i>R2: MRoPE</span></td><td class="n">191.8</td><td class="n">188.7</td><td class="n">189.0</td><td class="n">189.8</td><td class="n">3.1</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose stack">
+    <p>Khoảng tin cậy bootstrap ở vòng 1 chỉ đo độ biến động của tập test: lấy mẫu test khác thì điểm đổi bao nhiêu. Nó không đo việc train lại với seed khác thì điểm đổi bao nhiêu. Vì vậy các chênh lệch ở vòng 1 trông chắc hơn thực tế.</p>
+    <p>Ví dụ: vòng 1 thấy R5 có CIDEr trên cặp có đổi cao nhất (201.5 so với 200.1 của R1), và BLEU-4, METEOR, ROUGE-L cũng cao nhất. Trung bình 3 seed thì R5 (194.3) và R1 (194.7) ngang nhau.</p>
+    <p>Những kết luận vẫn đứng vững qua 3 seed:</p>
+    <ul class="plain">
+      <li>MRoPE kém nhận ra cặp giống nhau.</li>
+      <li>Phép trừ giúp clevr và hại birds khi đi với MRoPE.</li>
+      <li>Trong 4 cấu hình có đủ 3 seed, R8 không thua cấu hình nào ở seed nào quá 1 điểm.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>5. Lịch train: 3 epoch hay 2 epoch?</h2>
+  <p class="answer">Giữ lịch 3 epoch và lấy checkpoint epoch 2. Cắt hẳn còn 2 epoch thì kém hơn 5–8 CIDEr.</p>
+  <div class="prose stack">
+    <p>Ở vòng 1, mọi run có val loss thấp nhất ở epoch 2 (0.972–0.985) rồi tăng lại ở epoch 3 (0.988–0.994), trong khi train loss vẫn giảm tới khoảng 0.74. Model bắt đầu overfit nhẹ, nên vòng 2 thử lịch 2 epoch cho nhanh.</p>
+    <p>Kết quả: ở cả 4 cấu hình, seed 42 (lịch 3 epoch) cao hơn seed 1 và 2 (lịch 2 epoch) khoảng 5–8 CIDEr. Lúc đầu tưởng seed 42 may, nhưng val loss nói khác:</p>
+    <ul class="plain">
+      <li>Lịch 3 epoch, checkpoint epoch 2: val loss 0.970–0.985.</li>
+      <li>Lịch 2 epoch, checkpoint epoch 2: val loss 0.982–0.992.</li>
+      <li>R8 seed 42 dùng đúng batch và cách train của vòng 2, chỉ khác lịch 3 epoch, và đạt 0.9703, thấp nhất mọi run.</li>
+    </ul>
+    <p>Phần chênh đến từ lịch learning rate. lr giảm theo đường cosine về 0 ở cuối lịch. Với lịch 3 epoch, tới hết epoch 2 lr vẫn còn khá cao, nên model học được nhiều hơn rồi mới dừng ở điểm tốt. Với lịch 2 epoch, lr đã về gần 0 ở cuối epoch 2.</p>
+    <p class="r2note">Hệ quả cho cách đọc số: trung bình 3 seed trộn 2 quy trình (1 seed lịch 3 epoch, 2 seed lịch 2 epoch). So sánh giữa các cấu hình vẫn công bằng, vì cấu hình nào cũng chịu cùng cách trộn.</p>
+  </div>
+</section>
+
+<section>
+  <h2>6. Model nhận ra hai ảnh giống nhau tốt tới đâu?</h2>
+  <p class="answer">Gần như không bao giờ nói nhầm "giống nhau", nhưng vẫn bịa ra thay đổi ở khoảng 10% cặp giống nhau.</p>
+  <div class="prose stack">
+    <ul class="plain">
+      <li><b>Báo nhầm gần bằng 0</b>: nhiều nhất 6/1.105 cặp có đổi bị nói là giống nhau (R2s2, R5s2), các run 1D tối đa 2.</li>
+      <li><b>Bịa thay đổi</b>: ở 4–19 trên 66 cặp giống nhau, tuỳ run. Câu bịa ra theo đúng văn phong của một nguồn, ví dụ "In the second image, the man is bald." (kiểu magicbrush) hay "The tiny cyan rubber block ... changed its location." (kiểu clevr).</li>
+      <li><b>Cùng một nhóm cặp bị bỏ sót ở mọi run</b>: 00005, 00010, 00018, 00022, 00033, 00052, 00057, 00060. Đây là các cặp mà phép cắt khung và đổi sáng tạo ra cảm giác vật bị dịch. Với ảnh clevr, góc máy lệch nhẹ là chuyện bình thường trong dữ liệu gốc, nên càng khó phân biệt.</li>
+      <li><b>Model nghiêng về phía nói "có thay đổi".</b> Với bài toán này, đó là hướng an toàn hơn.</li>
+    </ul>
+    <p><b>Đừng dùng CIDEr trên cặp no-change.</b> Đáp án của 66 cặp này chỉ là 5 câu mẫu cố định, gán ngẫu nhiên. Model nào cũng học cả 5 câu, và việc chọn trúng câu nào là may rủi: chỉ 9–13 trên 66 mẫu trùng đúng câu. CIDEr còn tính trọng số từ chính 66 câu gần giống nhau này, nên rất bất ổn. Ví dụ, R1 được 201.6 còn R5 được 142.0 ở cột này, mà chênh lệch đó không nói gì. Vì thế trang này dùng CIDEr trên 1.105 cặp có đổi, cùng với NC recall và tỉ lệ báo nhầm.</p>
+    <p class="small muted">Mỗi cặp no-change bằng 1.5 điểm recall, nên chênh lệch 1–3 cặp giữa hai run không có ý nghĩa. Chỉ chênh lệch 1D với MRoPE (khoảng 6 cặp, lặp qua 3 seed) là đáng tin.</p>
+  </div>
+</section>
+
+<section>
+  <h2>7. Nguồn nào khó, model sai kiểu gì</h2>
+  <div class="tbl"><table class="wrap-cells">
+    <thead><tr><th>Nguồn</th><th class="n">CIDEr</th><th>Model làm tốt</th><th>Model hay sai</th></tr></thead>
+    <tbody>
+      <tr><td>magicbrush</td><td class="n">209–244</td><td>Đáp án ngắn (10.6 từ), chỉ một chỗ sửa. Model trả lời gần như đúng khuôn: "In the second image, the bus is green."</td><td>Nhầm chiều thay đổi, tả màu của ảnh 1 thay vì ảnh 2 ("the lights are yellow" trong khi đáp án là đổi từ vàng sang trắng).</td></tr>
+      <tr><td>clevr-change</td><td class="n">172–207</td><td>Đúng loại thay đổi (mất, thêm, đổi màu, đổi chỗ) và đúng vật.</td><td>Sai thuộc tính hoặc vật làm mốc, kiểu "on the left side of the tiny blue shiny thing".</td></tr>
+      <tr><td>spot-the-diff</td><td class="n">155–165</td><td>Thay đổi chính, như xe rời đi hay người xuất hiện.</td><td>Đáp án hay liệt kê nhiều thay đổi (22.9 từ), model thường chỉ nói một.</td></tr>
+      <tr><td>birds-to-words</td><td class="n">42–58</td><td>Ý chính về kích thước và màu.</td><td>Đáp án dài (41.7 từ) và chi tiết. Model sinh câu chung chung, lặp cấu trúc "The first bird has...".</td></tr>
+    </tbody>
+  </table></div>
+  <p class="prose small muted">Câu của các run fine-tune dài trung bình 17–18 từ, gần với 19.4 từ của đáp án. CIDEr thấp ở birds-to-words phần lớn do đáp án dài và chỉ có 1 câu đáp án cho mỗi mẫu, nên câu đúng ý mà khác chữ vẫn bị phạt.</p>
+</section>
+
+<section>
+  <h2>8. Ngoài tập test: chạy demo và ảnh chụp thật</h2>
+
+  <h3>Chạy trên Mac cho kết quả hơi khác server</h3>
+  <div class="prose stack">
+    <p>Server sinh câu ở bf16 trên RTX 4090. Trên Mac (MPS), demo chạy fp32, vì bf16 trên MPS đôi khi sinh câu lỗi như "I\n\nThere is...". fp32 trên MPS cho kết quả giống hệt fp32 trên CPU, nên lỗi nằm ở bf16 trên MPS chứ không ở code.</p>
+    <p>Chạy lại 27 câu (9 cặp mẫu × 3 model) trên Mac thì 16 câu giống từng chữ với câu của server. Số còn lại lệch vài từ, vì sai số làm tròn của bf16 làm đổi một token ở giữa câu, rồi phần sau rẽ theo hướng khác. Vì vậy script chọn ảnh mẫu (<code>pick_demo_examples.py</code>) chạy lại từng ứng viên trên máy và chỉ giữ cặp nào vẫn cho thấy đúng điều muốn minh hoạ.</p>
+  </div>
+
+  <h3>Ảnh tự chụp: lệch góc là model nói "không có gì khác"</h3>
+  <div class="prose stack">
+    <p>Thử với 2 ảnh chụp cầm tay cảnh hai laptop trên bàn. Chiếc điện thoại được dời từ laptop phải sang laptop trái, và góc chụp lệch khá nhiều. Cả 3 model đều trả lời đúng một câu: "The two images show the same scene; nothing has changed between them." Thử thêm vài biến thể:</p>
+  </div>
+  <div class="tbl"><table class="wrap-cells">
+    <thead><tr><th>Thử</th><th>R8</th><th>R5</th><th>R1</th></tr></thead>
+    <tbody>
+      <tr><td>2 ảnh gốc</td><td>nothing has changed</td><td>nothing has changed</td><td>nothing has changed</td></tr>
+      <tr><td>Hỏi thẳng "Where is the phone in each image?"</td><td>The phone is in the second image.</td><td>The phone in the first image is on the table, while the phone in the second image is on the laptop. <span class="muted">(gần đúng)</span></td><td>The phone is in the second image.</td></tr>
+      <tr><td>Cắt vuông phần giữa</td><td>no visible difference</td><td>the laptop is turned off <span class="muted">(sai)</span></td><td>nothing has changed</td></tr>
+      <tr><td>Camera đứng yên: lấy ảnh 1, tô xám chỗ điện thoại</td><td>the laptop is white</td><td>the laptop is white</td><td>the laptop has a blank screen</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose stack">
+    <p><b>Dòng cuối là quan trọng nhất.</b> Khi camera đứng yên, cả 3 model đều thấy có thay đổi, và đúng ở vùng laptop bên phải, chỉ gọi sai tên vật. Vậy lỗi chính nằm ở góc chụp lệch, có hai nguyên nhân từ dữ liệu train:</p>
+    <ul class="plain">
+      <li>Cặp no-change được tạo bằng cách cắt khung và đổi sáng, và clevr-change cố ý có góc máy lệch nhẹ. Model học rằng "cả khung hình xê dịch" nghĩa là "không có gì khác". Ảnh cầm tay lệch nhiều, nên mọi thứ đều dịch, và chiếc điện thoại (khoảng 1% diện tích, càng nhỏ khi thu về 384×384) chìm trong độ lệch đó.</li>
+      <li>Mọi cặp có thay đổi lúc train đều có camera đứng yên hoặc là ảnh bị sửa. Model chưa từng thấy cặp vừa lệch camera vừa có vật dời chỗ. Phép trừ ở R8, R5 cũng cần hai ảnh khớp từng điểm, lệch khung thì hiệu thành nhiễu khắp ảnh.</li>
+    </ul>
+    <p>Việc gọi sai tên vật thì do dữ liệu ít ảnh đời thường chụp thật. magicbrush là ảnh COCO, nhưng thay đổi được sinh bằng DALL-E nên khác kiểu.</p>
+    <p class="r2note">Muốn sửa phải train lại: thêm cặp có thay đổi mà bị lệch khung, và nới biến đổi của cặp no-change để model không học mẹo "lệch khung = giống nhau". Muốn demo bằng ảnh tự chụp thì kê máy cố định và chọn thay đổi đủ lớn.</p>
+  </div>
+</section>
+
+<section>
+  <div class="cols">
+    <div class="stack"><h2>Hạn chế</h2>
+      <ul class="plain">
+        <li>Trung bình 3 seed trộn 2 quy trình: seed 42 lịch 3 epoch, seed 1 và 2 lịch 2 epoch.</li>
+        <li>R3, R4, R6, R9, R10 chỉ có 1 seed, nên chênh lệch dưới khoảng 10 CIDEr của các run này chưa kết luận được.</li>
+        <li>Tập no-change chỉ có 66 mẫu, mỗi mẫu bằng 1.5 điểm recall.</li>
+        <li>Mỗi mẫu chỉ có 1 câu đáp án, nên CIDEr phạt nặng câu đúng ý mà khác chữ.</li>
+        <li>Checkpoint chọn theo val loss, không theo CIDEr trên val.</li>
+        <li>Chưa chạy R7 (MRoPE chia khúc, không interleave).</li>
+        <li>Chưa đo ‖gate·F‖ / ‖f‖, nên chưa biết fusion làm đổi đặc trưng ảnh bao nhiêu.</li>
+        <li>Không có cặp ảnh nào bị lệch camera thật sự trong dữ liệu, nên model không dùng được với ảnh chụp cầm tay.</li>
+      </ul></div>
+    <div class="stack"><h2>Nên làm tiếp</h2>
+      <ol class="plain">
+        <li>Chạy thêm seed cho R9 và R10 theo lịch 3 epoch. Đây là hai fusion triển vọng nhất nhưng mới có 1 seed.</li>
+        <li>Thử MRoPE không reset, hoặc thêm một độ lệch vị trí giữa hai ảnh, để xem vấn đề NC recall có đúng do hai ảnh trùng vị trí không.</li>
+        <li>Thử subcat trên nền MRoPE, mong giữ lợi ở clevr mà không mất birds-to-words.</li>
+        <li>Thử lịch 2 epoch với lr cao hơn, để tiết kiệm 1/3 thời gian mà không mất điểm.</li>
+        <li>Thêm dữ liệu có camera lệch thật, và tăng số mẫu no-change trong tập test.</li>
+      </ol></div>
+  </div>
+</section>
+
+<section class="prose">
+  <h2>Kết luận</h2>
+  <ul class="plain">
+    <li>SigLIP2 + Qwen3-1.7B + LoRA, fine-tune trên khoảng 21K cặp ảnh, đạt CIDEr khoảng 190–200 trên cặp có thay đổi, so với 26 của Qwen3-VL-2B zero-shot, và gần như không bao giờ nói nhầm "không khác".</li>
+    <li>Nên dùng 1D RoPE cộng một fusion nhẹ. R8 (1D + trừ) có CIDEr trung bình 3 seed cao nhất (197.1) và NC recall cao nhất (89%).</li>
+    <li>MRoPE-interleave có reset không có lợi cho bài toán hai ảnh. Nó làm model kém nhận ra hai ảnh giống nhau (79% so với 88%).</li>
+    <li>Phép trừ giúp clevr-change và hại birds-to-words rất đều khi đi với MRoPE, yếu hẳn khi đi với 1D.</li>
+    <li>Gate khởi tạo bằng 0 có thể làm fusion không bao giờ được dùng. Nên khởi tạo khác 0 hoặc kiểm tra gate sau train.</li>
+    <li>Cần 2–3 seed trước khi kết luận, và giữ lịch 3 epoch, lấy checkpoint epoch 2.</li>
+  </ul>
+</section>
+
+</div>
+
+</body></html>

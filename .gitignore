@@ -6,7 +6,6 @@ venv/
 
 # ảnh dataset (vài GB), tải lại bằng processed/_scripts
 images/
-data384/data384/images/
 
 # checkpoint và trọng số model (>50MB, vượt giới hạn GitHub)
 *.pt

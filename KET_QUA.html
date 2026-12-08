@@ -1,5 +1,5 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
-<title>Kết quả Image-Diff VLM</title>
+<title>Kết quả các run</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap&subset=vietnamese">
@@ -118,13 +118,32 @@ ol.plain{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
 .r2note{font-size:13.5px;color:var(--muted);border-left:2px solid var(--line);padding-left:10px}
 #tip{position:fixed;pointer-events:none;z-index:20;background:var(--ink);color:var(--bg);font:12.5px/1.45 var(--f-mono);padding:7px 10px;border-radius:6px;max-width:280px;opacity:0;transition:opacity .08s}
 @media (prefers-reduced-motion:reduce){#tip{transition:none}}
+
+/* thêm: điều hướng, dòng thời gian, bảng mọi run */
+a{color:inherit;text-decoration-color:var(--faint);text-underline-offset:3px}
+nav.top{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 13px var(--f-mono);color:var(--muted)}
+nav.top span{color:var(--ink);font-weight:600}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-left:2px solid var(--line);margin-left:6px}
+.steps li{position:relative;padding:0 0 18px 22px;display:flex;flex-direction:column;gap:4px;max-width:820px}
+.steps li:last-child{padding-bottom:0}
+.steps li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--ink)}
+.steps .when{font:500 12px var(--f-mono);color:var(--muted)}
+.steps b{font-family:var(--f-display);font-size:16px}
+.steps p{font-size:14.5px}
+table.all td,table.all th{padding:7px 9px;font-size:13px}
+tr.grp td{background:var(--chip);font:600 12px var(--f-mono);color:var(--muted);letter-spacing:.03em}
+.models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:820px){.models{grid-template-columns:1fr}}
+.models .card{padding:16px}
+.models .card .v{font:500 24px/1 var(--f-mono)}
 </style>
 
 <div class="wrap">
 
 <header>
+  <nav class="top"><a href="README.md">README</a><span>Kết quả</span><a href="PHAN_TICH_KET_QUA.html">Phân tích kết quả</a><a href="docs/SU_DUNG_MODEL.md">Dùng model</a><a href="docs/NHAT_KY_CAC_RUN.md">Nhật ký run</a></nav>
   <h1>Model mô tả khác biệt giữa hai ảnh: kết quả 2 vòng chạy</h1>
-  <p class="lead">SigLIP2 (đóng băng) ghép với Qwen3-1.7B qua LoRA. Đầu vào là hai ảnh, đầu ra là một câu tiếng Anh nói chỗ khác nhau, hoặc nói hai ảnh giống nhau. Trang này so sánh hai kiểu mã hoá vị trí (1D RoPE và MRoPE) và các cách trộn đặc trưng hai ảnh. Vòng 1 chạy 6 cấu hình, mỗi cấu hình 1 seed. Vòng 2 chạy lại 4 cấu hình chính với thêm 2 seed và thử thêm 3 kiểu fusion. Vòng 2 sửa lại vài kết luận của vòng 1, nên kết luận cuối nằm ở phần vòng 2 và cuối trang.</p>
+  <p class="lead">SigLIP2 (đóng băng) ghép với Qwen3-1.7B qua LoRA. Đầu vào là hai ảnh, đầu ra là một câu tiếng Anh nói chỗ khác nhau, hoặc nói hai ảnh giống nhau. Trang này so sánh hai kiểu mã hoá vị trí (1D RoPE và MRoPE) và các cách trộn đặc trưng hai ảnh. Vòng 1 chạy 6 cấu hình, mỗi cấu hình 1 seed. Vòng 2 chạy lại 4 cấu hình chính với thêm 2 seed và thử thêm 3 kiểu fusion. Vòng 2 sửa lại vài kết luận của vòng 1, nên kết luận cuối nằm ở phần vòng 2 và cuối trang. Giải thích chi tiết từng kết quả nằm ở <a href="PHAN_TICH_KET_QUA.html">PHAN_TICH_KET_QUA.html</a>.</p>
   <div class="tiles">
     <div class="tile"><span class="v">197.1</span><span class="k">CIDEr trên cặp có thay đổi, trung bình 3 seed của cấu hình tốt nhất (R8: 1D RoPE + phép trừ)</span></div>
     <div class="tile"><span class="v">26.2</span><span class="k">CIDEr của Qwen3-VL-2B zero-shot trên cùng các cặp, làm mốc</span></div>
@@ -132,6 +151,26 @@ ol.plain{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
     <div class="tile"><span class="v">88 vs 79%</span><span class="k">cặp giống nhau được nhận ra đúng: 1D RoPE so với MRoPE, trung bình 3 seed</span></div>
   </div>
 </header>
+
+<section>
+  <h2>Những gì đã làm</h2>
+  <ol class="steps">
+    <li><span class="when">trước 04/12</span><b>Chuẩn bị dữ liệu</b>
+      <p>Gộp 4 bộ dữ liệu mô tả khác biệt: spot-the-diff, MagicBrush, CLEVR-Change và Birds-to-Words. Lọc mẫu lỗi, chuyển câu lệnh sửa ảnh của MagicBrush (vd "let the man be angry") thành câu mô tả khác biệt ("In the second image, the man is angry."), rồi chia train/val/test theo cụm ảnh để không ảnh nào lọt sang tập khác. Tự tạo thêm 6% cặp "không khác biệt" bằng cách cắt viền nhẹ, đổi độ sáng và nén JPEG lại. Kết quả: 21.097 cặp train, 1.171 val, 1.171 test. Ảnh được resize sẵn về 384×384. Script ở <code>processed/_scripts/</code>.</p></li>
+    <li><span class="when">trước 04/12</span><b>Viết code model</b>
+      <p>Ghép SigLIP2-so400m (đóng băng), một module fusion, projector (gộp 2×2 patch + MLP, 144 token mỗi ảnh) và Qwen3-1.7B có LoRA. Mã hoá vị trí 1D và MRoPE lấy từ thư viện Multimodal-RoPEs. Kiểm tra logic bằng model tí hon (<code>vlm/tests/smoke_test.py</code>) trước khi lên GPU thật.</p></li>
+    <li><span class="when">04/12, 13:53–14:59</span><b>Dựng môi trường trên server</b>
+      <p>RTX 4090 dùng chung, mỗi tiến trình bị khoá trần 16 GB VRAM, chạy trong tmux. 6 lần cài đầu lỗi: driver chỉ hỗ trợ CUDA 12.5, rồi tải SigLIP2 bị lỗi 400. Đã sửa bằng cách tải thẳng từng file và chỉ giữ phần xử lý ảnh (0.9 GB thay vì 4.5 GB). Chạy thử mọi run vài bước để kiểm VRAM, song song tải 100K ảnh LLaVA cho alignment.</p></li>
+    <li><span class="when">04/12 14:59 – 05/12 06:18, khoảng 15 giờ</span><b>Vòng 1: alignment, 6 cấu hình và mốc zero-shot</b>
+      <p>A1 và A2 dạy projector trên 100K ảnh LLaVA, mỗi cái khoảng 1 giờ. R1–R6 là SFT 3 epoch, mỗi run 1.5–2.3 giờ: bảng 2×2 (1D hoặc MRoPE) × (không fusion hoặc cross-attention), cộng phép trừ và MRoPE không reset. Q0 là Qwen3-VL-2B zero-shot.</p></li>
+    <li><span class="when">05/12 – 07/12</span><b>Phân tích vòng 1</b>
+      <p>Tính khoảng tin cậy bằng paired bootstrap, xem câu trả lời từng mẫu, đếm lỗi no-change. Phát hiện gate của cross-attention gần như không mở và cột CIDEr no-change không dùng được. Từ đó đề xuất vòng 2.</p></li>
+    <li><span class="when">07/12 18:33 – 08/12 03:15, khoảng 9 giờ</span><b>Vòng 2: lặp seed và fusion mới</b>
+      <p>Thêm R8 (1D + phép trừ). Chạy lại R1, R2, R5, R8 với seed 1 và 2. Thử R9 (cross-attention, gate khởi tạo 0.1) và R10 (subcat). Batch 4 × tích luỹ 4, tắt gradient checkpointing nên nhanh hơn: 35–48 phút mỗi run 2 epoch.</p></li>
+    <li><span class="when">08/12</span><b>Demo và công bố model</b>
+      <p>Viết giao diện web so R8 với R5 và R1 (<code>vlm/demo.py</code>), chạy được trên Mac. Chọn 9 cặp ảnh test minh hoạ chỗ mạnh, chỗ yếu của từng model. Thử với ảnh tự chụp. Checkpoint R1, R5, R8 được đăng lên Hugging Face.</p></li>
+  </ol>
+</section>
 
 <section>
   <h2>Hai ảnh đi qua đâu</h2>
@@ -316,6 +355,64 @@ ol.plain{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
     <tbody id="trainT"></tbody>
   </table></div>
   <p class="small muted">Alignment: loss cuối A1 = 2.748, A2 = 2.767 sau 3.120 bước. SFT dùng 6.4 đến 7.1 GB VRAM (giới hạn đặt là 16 GB) và mất 1.5 đến 2.3 giờ mỗi run trên RTX 4090.</p>
+</section>
+
+
+<section>
+  <h2>Tất cả các run</h2>
+  <p class="prose">Mọi run đã chạy, lấy thẳng từ log và file điểm trong <code>server_work/runs/</code>. CIDEr chỉ tính trên 1.105 cặp có thay đổi. NC là số cặp giống nhau nhận đúng trên 66, báo nhầm là số cặp có đổi bị nói là giống nhau trên 1.105. Thời gian tính bằng phút, chỉ phần train. Chi tiết từng run (lr, batch, VRAM, val loss từng epoch, gate) nằm ở <a href="docs/NHAT_KY_CAC_RUN.md">docs/NHAT_KY_CAC_RUN.md</a>.</p>
+  <div class="tbl"><table class="all">
+    <thead><tr><th>Run</th><th>PE</th><th>Fusion</th><th class="n">Seed</th><th class="n">Epoch</th><th class="n">Val tốt nhất</th><th class="n">Phút</th><th class="n">CIDEr</th><th class="n">spot</th><th class="n">magic</th><th class="n">clevr</th><th class="n">birds</th><th class="n">NC</th><th class="n">Báo nhầm</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="14">Alignment</td></tr>
+<tr><td><span class="run">A1</span></td><td><span class="pe"><i class="dot d1"></i>1D</span></td><td></td><td class="n">42</td><td class="n">1</td><td class="n"></td><td class="n">67′</td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td></tr>
+<tr><td><span class="run">A2</span></td><td><span class="pe"><i class="dot dm"></i>MRoPE reset</span></td><td></td><td class="n">42</td><td class="n">1</td><td class="n"></td><td class="n">54′</td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td></tr>
+<tr class="grp"><td colspan="14">Vòng 1: SFT 3 epoch, seed 42</td></tr>
+<tr><td><span class="run">R1</span></td><td><span class="pe"><i class="dot d1"></i>1D</span></td><td>không</td><td class="n">42</td><td class="n">3</td><td class="n">0.9762</td><td class="n">91′</td><td class="n"><b>199.3</b></td><td class="n">164.0</td><td class="n">236.1</td><td class="n">193.9</td><td class="n">56.7</td><td class="n">58</td><td class="n">0</td></tr>
+<tr><td><span class="run">R2</span></td><td><span class="pe"><i class="dot dm"></i>MRoPE reset</span></td><td>không</td><td class="n">42</td><td class="n">3</td><td class="n">0.9761</td><td class="n">134′</td><td class="n"><b>191.8</b></td><td class="n">160.4</td><td class="n">220.2</td><td class="n">188.0</td><td class="n">57.1</td><td class="n">58</td><td class="n">4</td></tr>
+<tr><td><span class="run">R3</span></td><td><span class="pe"><i class="dot d1"></i>1D</span></td><td>xattn</td><td class="n">42</td><td class="n">3</td><td class="n">0.9786</td><td class="n">135′</td><td class="n"><b>197.9</b></td><td class="n">161.0</td><td class="n">234.1</td><td class="n">199.4</td><td class="n">57.6</td><td class="n">59</td><td class="n">0</td></tr>
+<tr><td><span class="run">R4</span></td><td><span class="pe"><i class="dot dm"></i>MRoPE reset</span></td><td>xattn</td><td class="n">42</td><td class="n">3</td><td class="n">0.9853</td><td class="n">131′</td><td class="n"><b>183.9</b></td><td class="n">158.2</td><td class="n">209.5</td><td class="n">171.9</td><td class="n">54.7</td><td class="n">57</td><td class="n">0</td></tr>
+<tr><td><span class="run">R5</span></td><td><span class="pe"><i class="dot dm"></i>MRoPE reset</span></td><td>trừ</td><td class="n">42</td><td class="n">3</td><td class="n">0.9723</td><td class="n">135′</td><td class="n"><b>200.7</b></td><td class="n">164.7</td><td class="n">234.1</td><td class="n">207.2</td><td class="n">50.7</td><td class="n">56</td><td class="n">1</td></tr>
+<tr><td><span class="run">R6</span></td><td><span class="pe"><i class="dot dm"></i>MRoPE không reset</span></td><td>xattn</td><td class="n">42</td><td class="n">3</td><td class="n">0.9825</td><td class="n">133′</td><td class="n"><b>187.9</b></td><td class="n">158.2</td><td class="n">216.2</td><td class="n">188.5</td><td class="n">49.4</td><td class="n">58</td><td class="n">2</td></tr>
+<tr class="grp"><td colspan="14">Vòng 2: lịch 3 epoch, seed 42</td></tr>
+<tr><td><span class="run">R8</span></td><td><span class="pe"><i class="dot d1"></i>1D</span></td><td>trừ</td><td class="n">42</td><td class="n">3</td><td class="n">0.9703</td><td class="n">94′</td><td class="n"><b>200.1</b></td><td class="n">161.2</td><td class="n">239.7</td><td class="n">197.7</td><td class="n">51.6</td><td class="n">62</td><td class="n">1</td></tr>
+<tr class="grp"><td colspan="14">Vòng 2: lịch 2 epoch, seed 1 và 2</td></tr>
+<tr><td><span class="run">R1s1</span></td><td><span class="pe"><i class="dot d1"></i>1D</span></td><td>không</td><td class="n">1</td><td class="n">2</td><td class="n">0.9900</td><td class="n">48′</td><td class="n"><b>189.9</b></td><td class="n">160.7</td><td class="n">220.2</td><td class="n">193.2</td><td class="n">44.9</td><td class="n">59</td><td class="n">0</td></tr>
+<tr><td><span class="run">R1s2</span></td><td><span class="pe"><i class="dot d1"></i>1D</span></td><td>không</td><td class="n">2</td><td class="n">2</td><td class="n">0.9881</td><td class="n">36′</td><td class="n"><b>194.8</b></td><td class="n">160.2</td><td class="n">239.7</td><td class="n">180.8</td><td class="n">45.3</td><td class="n">58</td><td class="n">2</td></tr>
+<tr><td><span class="run">R2s1</span></td><td><span class="pe"><i class="dot dm"></i>MRoPE reset</span></td><td>không</td><td class="n">1</td><td class="n">2</td><td class="n">0.9920</td><td class="n">39′</td><td class="n"><b>188.7</b></td><td class="n">156.1</td><td class="n">222.7</td><td class="n">185.1</td><td class="n">50.7</td><td class="n">53</td><td class="n">4</td></tr>
+<tr><td><span class="run">R2s2</span></td><td><span class="pe"><i class="dot dm"></i>MRoPE reset</span></td><td>không</td><td class="n">2</td><td class="n">2</td><td class="n">0.9912</td><td class="n">36′</td><td class="n"><b>188.9</b></td><td class="n">161.4</td><td class="n">219.5</td><td class="n">178.2</td><td class="n">52.7</td><td class="n">47</td><td class="n">6</td></tr>
+<tr><td><span class="run">R5s1</span></td><td><span class="pe"><i class="dot dm"></i>MRoPE reset</span></td><td>trừ</td><td class="n">1</td><td class="n">2</td><td class="n">0.9850</td><td class="n">48′</td><td class="n"><b>192.8</b></td><td class="n">158.1</td><td class="n">226.5</td><td class="n">200.8</td><td class="n">42.2</td><td class="n">52</td><td class="n">0</td></tr>
+<tr><td><span class="run">R5s2</span></td><td><span class="pe"><i class="dot dm"></i>MRoPE reset</span></td><td>trừ</td><td class="n">2</td><td class="n">2</td><td class="n">0.9846</td><td class="n">36′</td><td class="n"><b>189.5</b></td><td class="n">157.7</td><td class="n">219.9</td><td class="n">193.9</td><td class="n">47.5</td><td class="n">49</td><td class="n">6</td></tr>
+<tr><td><span class="run">R8s1</span></td><td><span class="pe"><i class="dot d1"></i>1D</span></td><td>trừ</td><td class="n">1</td><td class="n">2</td><td class="n">0.9855</td><td class="n">36′</td><td class="n"><b>196.3</b></td><td class="n">160.0</td><td class="n">235.7</td><td class="n">192.7</td><td class="n">48.5</td><td class="n">57</td><td class="n">1</td></tr>
+<tr><td><span class="run">R8s2</span></td><td><span class="pe"><i class="dot d1"></i>1D</span></td><td>trừ</td><td class="n">2</td><td class="n">2</td><td class="n">0.9818</td><td class="n">36′</td><td class="n"><b>194.8</b></td><td class="n">155.2</td><td class="n">241.6</td><td class="n">186.5</td><td class="n">44.6</td><td class="n">58</td><td class="n">2</td></tr>
+<tr><td><span class="run">R9</span></td><td><span class="pe"><i class="dot d1"></i>1D</span></td><td>xattn, gate₀ 0.1</td><td class="n">1</td><td class="n">2</td><td class="n">0.9861</td><td class="n">38′</td><td class="n"><b>196.7</b></td><td class="n">160.7</td><td class="n">233.2</td><td class="n">194.2</td><td class="n">53.6</td><td class="n">59</td><td class="n">0</td></tr>
+<tr><td><span class="run">R10</span></td><td><span class="pe"><i class="dot d1"></i>1D</span></td><td>subcat</td><td class="n">1</td><td class="n">2</td><td class="n">0.9822</td><td class="n">39′</td><td class="n"><b>198.0</b></td><td class="n">156.8</td><td class="n">243.6</td><td class="n">190.3</td><td class="n">54.7</td><td class="n">59</td><td class="n">1</td></tr>
+<tr class="grp"><td colspan="14">Mốc</td></tr>
+<tr><td><span class="run">Q0</span></td><td><span class="pe">Qwen3-VL-2B zero-shot</span></td><td></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"><b>26.2</b></td><td class="n">49.0</td><td class="n">4.1</td><td class="n">2.3</td><td class="n">24.6</td><td class="n">66</td><td class="n">583</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Ba model được công bố và demo</h2>
+  <p class="prose">Checkpoint của R8, R5 và R1 được giữ lại và đăng lên Hugging Face, vì ba model này cho thấy rõ nhất các kết luận của đề tài. Cách cài đặt và dùng nằm ở <a href="docs/SU_DUNG_MODEL.md">docs/SU_DUNG_MODEL.md</a>.</p>
+  <div class="models">
+    <div class="card"><span class="run">R8 · 1D RoPE + phép trừ</span><span class="v">197.1</span><p class="small">CIDEr trung bình 3 seed, cao nhất. Nhận đúng 89% cặp giống nhau. Nên dùng mặc định.</p></div>
+    <div class="card"><span class="run">R5 · MRoPE + phép trừ</span><span class="v">194.3</span><p class="small">Mạnh nhất ở ảnh thẳng hàng kiểu CLEVR, hơn R8 khoảng 8 điểm. Nhưng chỉ nhận đúng 79% cặp giống nhau.</p></div>
+    <div class="card"><span class="run">R1 · 1D RoPE, không fusion</span><span class="v">194.7</span><p class="small">Model đơn giản nhất, làm mốc để thấy phép trừ thêm được gì. Nhận đúng 88% cặp giống nhau.</p></div>
+  </div>
+  <div class="prose stack" style="display:flex;flex-direction:column;gap:10px">
+    <p><b>Demo web</b> (<code>vlm/demo.py</code>) cho chọn 2 ảnh, chọn cặp model (R8 với R5, R8 với R1, hoặc cả ba), rồi hiện câu trả lời cạnh nhau. Demo chỉ nạp SigLIP2 và Qwen3 một lần, đổi model thì chỉ thay phần đã train, nên cả ba model chỉ tốn bộ nhớ của khoảng 1 model. Trên Mac M4 Pro, mỗi câu mất 1–2 giây.</p>
+    <p><b>9 cặp ảnh mẫu</b> được chọn từ tập test để minh hoạ:</p>
+    <ul class="plain">
+      <li>R5 tả ảnh CLEVR tốt hơn R8.</li>
+      <li>R8 nhận ra hai ảnh giống nhau, còn R5 và R1 thì bịa thay đổi.</li>
+      <li>R8 tả ảnh chim, MagicBrush và spot-the-diff tốt hơn.</li>
+      <li>R1 thắng R8 ở một cặp CLEVR.</li>
+    </ul>
+    <p>Mỗi cặp được chạy lại trên máy để chắc vẫn cho thấy đúng điều đó.</p>
+    <p><b>Ảnh tự chụp cầm tay thì không dùng được.</b> Khi góc chụp lệch nhiều, cả ba model đều trả lời "nothing has changed", dù có vật bị dời chỗ. Nguyên nhân và thí nghiệm kiểm chứng nằm ở phần 8 của <a href="PHAN_TICH_KET_QUA.html">trang phân tích</a>.</p>
+  </div>
 </section>
 
 <section>

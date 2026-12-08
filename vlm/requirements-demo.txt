@@ -1,5 +1,5 @@
 # Thư viện cho demo.py trên máy cá nhân. torch lấy bản mặc định trên PyPI (Mac dùng được MPS);
-# Windows có GPU NVIDIA thì cài torch bản CUDA trước, xem HUONG_DAN.md mục 12.
+# Windows có GPU NVIDIA thì cài torch bản CUDA trước, xem docs/SU_DUNG_MODEL.md.
 torch
 torchvision
 transformers==5.3.0
