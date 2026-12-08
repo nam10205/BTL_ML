@@ -72,7 +72,7 @@ git clone https://github.com/nam10205/BTL_ML.git && cd BTL_ML
 uv venv -p 3.11 .venv
 uv pip install -p .venv/bin/python -r vlm/requirements-demo.txt
 ROOT=$PWD .venv/bin/python vlm/scripts/slim_vision.py          # tải SigLIP2 + Qwen3, lần đầu
-.venv/bin/hf download <tài-khoản>/<repo> --include "R*/best.pt" --local-dir server_work/runs
+.venv/bin/hf download Lourveton/image-diff --include "R*/best.pt" --local-dir server_work/runs
 
 .venv/bin/python vlm/demo.py                                    # giao diện web ở http://127.0.0.1:7860
 .venv/bin/python vlm/predict.py anh1.jpg anh2.jpg --models R8   # dòng lệnh

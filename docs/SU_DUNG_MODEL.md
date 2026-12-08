@@ -52,7 +52,7 @@ server_work/runs/
 **Tải từ Hugging Face:**
 
 ```bash
-.venv/bin/hf download <tài-khoản>/<repo> --include "R*/best.pt" --local-dir server_work/runs
+.venv/bin/hf download Lourveton/image-diff --include "R*/best.pt" --local-dir server_work/runs
 ```
 
 **Hoặc lấy từ server** (cần mật khẩu SSH):

@@ -46,7 +46,7 @@ Tổng cộng 19 run trên RTX 4090.
 uv venv -p 3.11 .venv
 uv pip install -p .venv/bin/python -r vlm/requirements-demo.txt
 ROOT=$PWD .venv/bin/python vlm/scripts/slim_vision.py   # tải SigLIP2 + Qwen3, lần đầu
-# đặt checkpoint vào server_work/runs/R8/best.pt (xem docs/SU_DUNG_MODEL.md)
+.venv/bin/hf download Lourveton/image-diff --include "R*/best.pt" --local-dir server_work/runs
 .venv/bin/python vlm/demo.py                             # mở http://127.0.0.1:7860
 ```
 
@@ -60,4 +60,4 @@ docs/           hướng dẫn dùng model, nhật ký run, ghi chú kỹ thuậ
 huggingface/    model card để đăng kèm checkpoint lên Hugging Face
 ```
 
-Ảnh dataset (khoảng 2 GB) và checkpoint không có trong repo. Cách tạo lại ảnh nằm ở `processed/_scripts/`. Checkpoint R1, R5, R8 có trên Hugging Face.
+Ảnh dataset (khoảng 2 GB) và checkpoint không có trong repo. Cách tạo lại ảnh nằm ở `processed/_scripts/`. Checkpoint R1, R5, R8 có trên Hugging Face: [Lourveton/image-diff](https://huggingface.co/Lourveton/image-diff).
